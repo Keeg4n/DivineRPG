@@ -1542,3 +1542,4 @@ message.wreck.freeze=Замри навсегда во имя великого А
 message.wreck.speed=Скорость!
 message.wreck.explosion=Взрывы!
 message.wreck.strength=Сила!
+message.teleport.denied=Сюда телепортироваться нельзя.
