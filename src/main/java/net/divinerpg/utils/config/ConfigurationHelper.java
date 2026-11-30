@@ -32,16 +32,46 @@ public class ConfigurationHelper {
     public static boolean     vetheaInventory;
     public static boolean     startupMessage, devMessage;
 
+    /** Biome IDs DivineRPG has taken in this run. */
+    private static final java.util.Set<Integer> biomeIds = new java.util.HashSet<Integer>();
+
+    /**
+     * A biome ID from the config, checked against the biomes registered so far. DivineRPG used to write its biome into the slot
+     * without looking, overwriting whatever biome another mod had there (or being overwritten): both worlds then got the wrong
+     * biome. A taken ID is replaced with the nearest free one above it, written back to the config so it stays the same on the
+     * next start (chunks store biome IDs), and logged.
+     */
+    private static int biomeId(String key, int def) {
+        net.minecraftforge.common.config.Property prop = cfg.get("Dimension", key, def);
+        int id = prop.getInt();
+        net.minecraft.world.biome.BiomeGenBase[] all = net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray();
+        if (id >= 0 && id < all.length && all[id] == null && !biomeIds.contains(id)) {
+            biomeIds.add(id);
+            return id;
+        }
+        for (int i = 1; i < all.length; i++) {
+            int free = (Math.max(id, 0) + i) % all.length;
+            if (free == 0 || all[free] != null || biomeIds.contains(free)) continue;
+            org.apache.logging.log4j.LogManager.getLogger("DivineRPG").warn("{} {} is taken by {}, using {} (written to the config)", key, id,
+                id >= 0 && id < all.length && all[id] != null ? all[id].biomeName : "DivineRPG", free);
+            prop.set(free);
+            biomeIds.add(free);
+            return free;
+        }
+        throw new IllegalStateException("No free biome ID for " + key);
+    }
+
     public static void dimensionInit() {
-        // defaults 170-177: the old 100-107 collided with Biomes O' Plenty biomes and mixed them up
-        edenBiome = cfg.get("Dimension", "Eden biome ID", 170).getInt();
-        wildwoodBiome = cfg.get("Dimension", "Wildwood biome ID", 171).getInt();
-        apalachiaBiome = cfg.get("Dimension", "Apalachia biome ID", 172).getInt();
-        skythernBiome = cfg.get("Dimension", "Skythern biome ID", 173).getInt();
-        mortumBiome = cfg.get("Dimension", "Mortum biome ID", 174).getInt();
-        vetheaBiome = cfg.get("Dimension", "Vethea biome ID", 175).getInt();
-        arcanaBiome = cfg.get("Dimension", "Arcana biome ID", 176).getInt();
-        iceikaBiome = cfg.get("Dimension", "Iceika biome ID", 177).getInt();
+        // defaults 170-177: the old 100-107 collided with Biomes O' Plenty biomes and mixed them up; an ID that is
+        // already taken when DivineRPG registers its biomes is moved to a free one (biomeId)
+        edenBiome = biomeId("Eden biome ID", 170);
+        wildwoodBiome = biomeId("Wildwood biome ID", 171);
+        apalachiaBiome = biomeId("Apalachia biome ID", 172);
+        skythernBiome = biomeId("Skythern biome ID", 173);
+        mortumBiome = biomeId("Mortum biome ID", 174);
+        vetheaBiome = biomeId("Vethea biome ID", 175);
+        arcanaBiome = biomeId("Arcana biome ID", 176);
+        iceikaBiome = biomeId("Iceika biome ID", 177);
 
         eden = cfg.get("Dimension", "Eden dimension ID", 50).getInt();
         wildwood = cfg.get("Dimension", "Wildwood dimension ID", 51).getInt();
