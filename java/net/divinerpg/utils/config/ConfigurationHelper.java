@@ -27,14 +27,15 @@ public class ConfigurationHelper {
     public static int     arcanaX, arcanaY;
 
     public static void dimensionInit() {
-        edenBiome = cfg.get("Dimension", "Eden biome ID", 100).getInt();
-        wildwoodBiome = cfg.get("Dimension", "Wildwood biome ID", 101).getInt();
-        apalachiaBiome = cfg.get("Dimension", "Apalachia biome ID", 102).getInt();
-        skythernBiome = cfg.get("Dimension", "Skythern biome ID", 103).getInt();
-        mortumBiome = cfg.get("Dimension", "Mortum biome ID", 104).getInt();
-        vetheaBiome = cfg.get("Dimension", "Vethea biome ID", 105).getInt();
-        arcanaBiome = cfg.get("Dimension", "Arcana biome ID", 106).getInt();
-        iceikaBiome = cfg.get("Dimension", "Iceika biome ID", 107).getInt();
+        // defaults 170-177: the old 100-107 collided with Biomes O' Plenty biomes and mixed them up
+        edenBiome = cfg.get("Dimension", "Eden biome ID", 170).getInt();
+        wildwoodBiome = cfg.get("Dimension", "Wildwood biome ID", 171).getInt();
+        apalachiaBiome = cfg.get("Dimension", "Apalachia biome ID", 172).getInt();
+        skythernBiome = cfg.get("Dimension", "Skythern biome ID", 173).getInt();
+        mortumBiome = cfg.get("Dimension", "Mortum biome ID", 174).getInt();
+        vetheaBiome = cfg.get("Dimension", "Vethea biome ID", 175).getInt();
+        arcanaBiome = cfg.get("Dimension", "Arcana biome ID", 176).getInt();
+        iceikaBiome = cfg.get("Dimension", "Iceika biome ID", 177).getInt();
 
         eden = cfg.get("Dimension", "Eden dimension ID", 50).getInt();
         wildwood = cfg.get("Dimension", "Wildwood dimension ID", 51).getInt();
