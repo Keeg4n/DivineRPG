@@ -1531,3 +1531,4 @@ message.wreck.freeze=Stop at once in the name of the great Arksiane!
 message.wreck.speed=Speed!
 message.wreck.explosion=Explosions!
 message.wreck.strength=Strength!
+message.teleport.denied=You cannot teleport there.
