@@ -81,10 +81,13 @@ tasks.withType(JavaCompile) {
     options.encoding = "UTF-8"
 }
 
-// coremod of the add-on part: bytecode patches, see com.divinerpgextended.asm and extended/docs/asm-patches.md
+// coremod of the add-on part: bytecode patches, see com.divinerpgextended.asm and extended/docs/asm-patches.md;
+// FMLAT - the access transformer in META-INF (vanilla members the add-on uses directly; in the dev workspace ForgeGradle
+// applies it by itself, it finds *_at.cfg in the main resources)
 jar {
     manifest {
         attributes 'FMLCorePlugin': 'com.divinerpgextended.asm.DreCorePlugin',
-            'FMLCorePluginContainsFMLMod': 'true'
+            'FMLCorePluginContainsFMLMod': 'true',
+            'FMLAT': 'divinerpgextended_at.cfg'
     }
 }
