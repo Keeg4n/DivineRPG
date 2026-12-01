@@ -1,5 +1,6 @@
 package net.divinerpg.items.vanilla;
 
+import com.divinerpgextended.perk.ThrowStack;
 import java.util.List;
 
 import net.divinerpg.entities.vanilla.projectile.EntityVileStorm;
@@ -22,7 +23,7 @@ public class ItemVileStorm extends ItemMod {
 	
 	@Override
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-		if(!player.capabilities.isCreativeMode) stack.stackSize--;
+		if(!player.capabilities.isCreativeMode) ThrowStack.consume(stack); // an assembled stack spends its own count
 		if(!world.isRemote) {
 			world.playSoundAtEntity(player, "random.bow", 1, 1);
 			EntityThrowable bullet = new EntityVileStorm(world, player);
@@ -36,5 +37,11 @@ public class ItemVileStorm extends ItemMod {
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean par4) {
 		list.add(TooltipLocalizer.rangedDam(4));
 		list.add("Poisons Enemies");
+	}
+
+	/** An assembled stack of throwing weapons does not merge with others. */
+	@Override
+	public int getItemStackLimit(ItemStack stack) {
+		return ThrowStack.limit(this, stack);
 	}
 }

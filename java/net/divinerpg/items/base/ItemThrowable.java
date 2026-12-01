@@ -1,5 +1,6 @@
 package net.divinerpg.items.base;
 
+import com.divinerpgextended.perk.ThrowStack;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class ItemThrowable extends ItemMod {
 	
 	@Override
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-		if(!player.capabilities.isCreativeMode) stack.stackSize--;
+		if(!player.capabilities.isCreativeMode) ThrowStack.consume(stack); // an assembled stack spends its own count
 		if(!world.isRemote) {
 			world.playSoundAtEntity(player, "random.bow", 1, 1);
 			EntityThrowable bullet = new EntityShooterBullet(world, player, this.damage, this);
@@ -44,5 +45,11 @@ public class ItemThrowable extends ItemMod {
 	@SideOnly(Side.CLIENT)
 	public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean par4) {
 		list.add(TooltipLocalizer.rangedDam(damage));
+	}
+
+	/** An assembled stack of throwing weapons does not merge with others. */
+	@Override
+	public int getItemStackLimit(ItemStack stack) {
+		return ThrowStack.limit(this, stack);
 	}
 }
