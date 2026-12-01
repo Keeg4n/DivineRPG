@@ -1,5 +1,8 @@
 package net.divinerpg.dimensions.vethea;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import net.divinerpg.utils.blocks.TwilightBlocks;
 import net.divinerpg.utils.blocks.VetheaBlocks;
 import net.minecraft.entity.Entity;
@@ -8,6 +11,10 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.Teleporter;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.storage.AnvilChunkLoader;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
+import net.minecraft.world.gen.ChunkProviderServer;
 
 public class TeleporterVethea extends Teleporter {
 	
@@ -18,41 +25,31 @@ public class TeleporterVethea extends Teleporter {
 		this.myWorld = var1;
 	}
 
+	/** How far along x and z a portal is looked for (Divine: 200). */
+	static final int SEARCH = 64;
+
+	/**
+	 * Portals found before, per dimension: the entity's block -> the portal block it was placed at. A teleporter is made anew for every
+	 * transfer, so a cache of its own never hits; this one lives with the server, an entry is used only while its portal is still there,
+	 * and a new portal clears the dimension (it may be nearer than a remembered one).
+	 */
+	private static final Map<Integer, Map<Long, int[]>> FOUND = new HashMap<Integer, Map<Long, int[]>>();
+	private static long foundSeed;
+
 	@Override
 	public boolean placeInExistingPortal(Entity entity, double notUsed_entityX, double notUsed_entityY, double notUsed_entityZ, float notUsed_entityRotation) {
-		short searchRange = 200;
 		double var10 = -1.0D;
 		int var12 = 0;
 		int var13 = 0;
 		int var14 = 0;
-		int entityPosX_floored = MathHelper.floor_double(entity.posX);
-		int entityPosY = MathHelper.floor_double(entity.posZ);
 		double var24;
+		int[] found = this.findPortal(entity);
 
-		for(int searchX = entityPosX_floored - searchRange; searchX <= entityPosX_floored + searchRange; ++searchX) {
-			double var18 = searchX + 0.5D - entity.posX;
-
-			for(int searchZ = entityPosY - searchRange; searchZ <= entityPosY + searchRange; ++searchZ) {
-				double var21 = searchZ + 0.5D - entity.posZ;
-
-				for(int searchY = 64 - 1; searchY >= 0; --searchY) {
-					if(this.isBlockPortal(this.myWorld, searchX, searchY, searchZ)) {
-						while(this.isBlockPortal(this.myWorld, searchX, searchY - 1, searchZ)) {
-							--searchY;
-						}
-
-						var24 = searchY + 0.5D - entity.posY;
-						double var26 = var18 * var18 + var24 * var24 + var21 * var21;
-
-						if(var10 < 0.0D || var26 < var10) {
-							var10 = var26;
-							var12 = searchX;
-							var13 = searchY;
-							var14 = searchZ;
-						}
-					}
-				}
-			}
+		if(found != null) {
+			var10 = 0.0D;
+			var12 = found[0];
+			var13 = found[1];
+			var14 = found[2];
 		}
 
 		if(var10 >= 0.0D) {
@@ -79,6 +76,69 @@ public class TeleporterVethea extends Teleporter {
 
 	public boolean isBlockPortal(World var1, int var2, int var3, int var4) {
 		return var1.getBlock(var2, var3, var4) == VetheaBlocks.vetheaPortal;
+	}
+
+	/**
+	 * The portal block to place the entity at, chosen as Divine did: of the lowest blocks of portal columns at y 0-63 the nearest one, ties
+	 * in Divine's scan order (x, then z, then from the top); null - none. Divine called getBlock for every block of a 401 x 401 x 64 box
+	 * (10 million calls, about 700 chunks loaded or generated) on every transfer, and once more after building a portal. Here: a remembered
+	 * portal, otherwise the block arrays of the chunks within SEARCH blocks that already exist (loaded or saved): a portal cannot be in a
+	 * chunk that was never generated, so nothing is generated.
+	 */
+	int[] findPortal(Entity entity) {
+		int ex = MathHelper.floor_double(entity.posX), ez = MathHelper.floor_double(entity.posZ);
+		Map<Long, int[]> known = known(this.myWorld);
+		long key = ((long) ex & 0x3FFFFFF) << 38 | ((long) ez & 0x3FFFFFF) << 12 | MathHelper.floor_double(entity.posY) & 0xFFF;
+		int[] at = known.get(key);
+		if(at != null && this.isBlockPortal(this.myWorld, at[0], at[1], at[2]) && !this.isBlockPortal(this.myWorld, at[0], at[1] - 1, at[2])) return at;
+		at = null;
+		ChunkProviderServer cps = this.myWorld.theChunkProviderServer;
+		double best = -1.0D;
+		for(int cx = (ex - SEARCH) >> 4; cx <= (ex + SEARCH) >> 4; ++cx) {
+			for(int cz = (ez - SEARCH) >> 4; cz <= (ez + SEARCH) >> 4; ++cz) {
+				if(!cps.chunkExists(cx, cz) && !(cps.currentChunkLoader instanceof AnvilChunkLoader && ((AnvilChunkLoader) cps.currentChunkLoader).chunkExists(this.myWorld, cx, cz))) continue;
+				Chunk c = this.myWorld.getChunkFromChunkCoords(cx, cz);
+				ExtendedBlockStorage[] sections = c.getBlockStorageArray();
+				for(int sy = 0; sy < 4; ++sy) {
+					ExtendedBlockStorage s = sections[sy];
+					if(s == null || s.isEmpty()) continue;
+					for(int lx = 0; lx < 16; ++lx) {
+						int x = (cx << 4) + lx;
+						if(x < ex - SEARCH || x > ex + SEARCH) continue;
+						for(int lz = 0; lz < 16; ++lz) {
+							int z = (cz << 4) + lz;
+							if(z < ez - SEARCH || z > ez + SEARCH) continue;
+							for(int ly = 0; ly < 16; ++ly) {
+								if(s.getBlockByExtId(lx, ly, lz) != VetheaBlocks.vetheaPortal) continue;
+								int y = (sy << 4) + ly;
+								if(y > 0 && c.getBlock(lx, y - 1, lz) == VetheaBlocks.vetheaPortal) continue;
+								double dx = x + 0.5D - entity.posX, dy = y + 0.5D - entity.posY, dz = z + 0.5D - entity.posZ;
+								double d = dx * dx + dy * dy + dz * dz;
+								if(best < 0.0D || d < best || d == best && (x < at[0] || x == at[0] && (z < at[2] || z == at[2] && y > at[1]))) {
+									best = d;
+									at = new int[] { x, y, z };
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		if(at != null) {
+			if(known.size() > 256) known.clear();
+			known.put(key, at);
+		}
+		return at;
+	}
+
+	private static Map<Long, int[]> known(World w) {
+		if(w.getSeed() != foundSeed) {
+			FOUND.clear();
+			foundSeed = w.getSeed();
+		}
+		Map<Long, int[]> m = FOUND.get(w.provider.dimensionId);
+		if(m == null) FOUND.put(w.provider.dimensionId, m = new HashMap<Long, int[]>());
+		return m;
 	}
 
 	@Override
@@ -199,6 +259,7 @@ public class TeleporterVethea extends Teleporter {
 		}
 
 		this.makePortalAt(this.myWorld, var10, var11, var12);
+		known(this.myWorld).clear(); // the new portal may be nearer than the remembered ones
 		return true;
 	}
 
