@@ -51,8 +51,9 @@ repositories {
 }
 
 dependencies {
-    // NEI (GTNH) and CodeChickenCore: only to compile the NEI integration, in game NEI is installed separately (libs/ is not in git)
-    compileOnly files("libs/NotEnoughItems-2.8.160-GTNH.jar", "libs/CodeChickenCore-1.4.22.jar")
+    // only to compile the integrations, in game these mods are installed separately (libs/ is not in git): NEI (GTNH) with
+    // CodeChickenCore, Thaumcraft (the armor implements its goggles interfaces, stripped by @Optional without it)
+    compileOnly files("libs/NotEnoughItems-2.8.160-GTNH.jar", "libs/CodeChickenCore-1.4.22.jar", "libs/Thaumcraft-1.7.10-4.2.3.5.jar")
     testImplementation 'junit:junit:4.13.2'
 }
 

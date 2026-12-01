@@ -1,5 +1,11 @@
 package net.divinerpg.items.base;
 
+import com.divinerpgextended.accessory.Goggles;
+import cpw.mods.fml.common.Optional;
+import thaumcraft.api.IGoggles;
+import thaumcraft.api.IVisDiscountGear;
+import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.nodes.IRevealer;
 import java.util.List;
 
 import net.divinerpg.libs.ChatFormats;
@@ -19,7 +25,10 @@ import net.minecraft.util.DamageSource;
 import net.minecraftforge.common.ISpecialArmor;
 import cpw.mods.fml.common.registry.GameRegistry;
 
-public class ItemDivineArmor extends ItemArmor implements ISpecialArmor {
+@Optional.InterfaceList({ @Optional.Interface(iface = "thaumcraft.api.nodes.IRevealer", modid = "Thaumcraft"),
+    @Optional.Interface(iface = "thaumcraft.api.IGoggles", modid = "Thaumcraft"),
+    @Optional.Interface(iface = "thaumcraft.api.IVisDiscountGear", modid = "Thaumcraft") })
+public class ItemDivineArmor extends ItemArmor implements ISpecialArmor, IRevealer, IGoggles, IVisDiscountGear {
 
     public static final int HEAD = 0, BODY = 1, LEGS = 2, BOOTS = 3;
 
@@ -182,4 +191,23 @@ public class ItemDivineArmor extends ItemArmor implements ISpecialArmor {
         return new ISpecialArmor.ArmorProperties(0, damageReduction, 50000);
     }
 
+	// ---------------------------------------------------------------- Goggles of Revealing built in (Thaumcraft; stripped without it)
+
+	@Optional.Method(modid = "Thaumcraft")
+	@Override
+	public boolean showNodes(ItemStack stack, EntityLivingBase wearer) {
+		return Goggles.reveal(stack);
+	}
+
+	@Optional.Method(modid = "Thaumcraft")
+	@Override
+	public boolean showIngamePopups(ItemStack stack, EntityLivingBase wearer) {
+		return Goggles.reveal(stack);
+	}
+
+	@Optional.Method(modid = "Thaumcraft")
+	@Override
+	public int getVisDiscount(ItemStack stack, EntityPlayer player, Aspect aspect) {
+		return Goggles.discount(stack);
+	}
 }
