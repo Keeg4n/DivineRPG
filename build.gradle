@@ -30,6 +30,9 @@ archivesBaseName = project.archives_base_name
 minecraft {
     version = project.minecraft_version + "-" + project.forge_version
     runDir = "run"
+    // the add-on part reports its own version
+    replace "@EXT_VERSION@", project.ext_version
+    replaceIn "com/divinerpgextended/Tags.java"
 }
 
 // the upstream 1.7.10 tree keeps sources in java/ and resources/
@@ -38,6 +41,9 @@ sourceSets {
         java { srcDirs = ['java'] }
         resources { srcDirs = ['resources'] }
     }
+    test {
+        java { srcDirs = ['test'] }
+    }
 }
 
 repositories {
@@ -45,16 +51,39 @@ repositories {
 }
 
 dependencies {
+    // NEI (GTNH) and CodeChickenCore: only to compile the NEI integration, in game NEI is installed separately (libs/ is not in git)
+    compileOnly files("libs/NotEnoughItems-2.8.160-GTNH.jar", "libs/CodeChickenCore-1.4.22.jar")
     testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    useJUnit()
+    // TransformerTargetsTest runs the coremod patches over the DivineRPG classes of this build and over the jars of
+    // -PtestJars=<jars or folders, separated by the path separator> (the modpack mods folder)
+    systemProperty "dre.testJars", (project.hasProperty("testJars") ? project.property("testJars") + File.pathSeparator : "") + "$buildDir/classes/java/main"
+    testLogging {
+        events "failed"
+        exceptionFormat "full"
+    }
+    onOutput { d, e -> if (e.message.startsWith("Transformer targets")) logger.lifecycle(e.message.trim()) }
 }
 
 processResources {
     inputs.property "mcversion", project.minecraft.version
+    inputs.property "extversion", project.ext_version
     filesMatching('mcmod.info') {
-        expand 'mcversion': project.minecraft.version
+        expand 'mcversion': project.minecraft.version, 'extversion': project.ext_version
     }
 }
 
 tasks.withType(JavaCompile) {
     options.encoding = "UTF-8"
+}
+
+// coremod of the add-on part: bytecode patches, see com.divinerpgextended.asm and extended/docs/asm-patches.md
+jar {
+    manifest {
+        attributes 'FMLCorePlugin': 'com.divinerpgextended.asm.DreCorePlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+    }
 }

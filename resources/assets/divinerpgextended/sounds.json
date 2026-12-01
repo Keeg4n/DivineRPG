@@ -1,0 +1,70 @@
+{
+  "blitz_shot": {
+    "category": "player",
+    "sounds": [
+      "blitz_shot1",
+      "blitz_shot2",
+      "blitz_shot3"
+    ]
+  },
+  "reload_dust": {
+    "category": "player",
+    "sounds": [
+      "reload_dust"
+    ]
+  },
+  "reload_gun": {
+    "category": "player",
+    "sounds": [
+      "reload_gun"
+    ]
+  },
+  "note.hypersaw": {
+    "category": "record",
+    "sounds": [
+      "note/hypersaw"
+    ]
+  },
+  "note.guitar": {
+    "category": "record",
+    "sounds": [
+      "note/guitar"
+    ]
+  },
+  "note.guitar_mute": {
+    "category": "record",
+    "sounds": [
+      "note/guitar_mute"
+    ]
+  },
+  "note.pluck": {
+    "category": "record",
+    "sounds": [
+      "note/pluck"
+    ]
+  },
+  "note.bell": {
+    "category": "record",
+    "sounds": [
+      "note/bell"
+    ]
+  },
+  "note.bass": {
+    "category": "record",
+    "sounds": [
+      "note/bass"
+    ]
+  },
+  "note.bass_low": {
+    "category": "record",
+    "sounds": [
+      "note/bass_low"
+    ]
+  },
+  "note.musicbox": {
+    "category": "record",
+    "sounds": [
+      "note/musicbox"
+    ]
+  }
+}

@@ -31,3 +31,5 @@ eclipse/
 build/
 run/
 !gradle/wrapper/gradle-wrapper.jar
+libs/
+logs/

@@ -13,5 +13,29 @@
     "screenshots": [],
     "parent":"",
     "dependencies": []
+  },
+  {
+    "modid": "divinerpgextended",
+    "name": "DivineRPG Extended",
+    "description": "DivineRPG Extended, built into this DivineRPG: a connected RPG progression - worlds open in order, one Wanderer armor grows with you through the whole game, bosses unlock perks, traders and new mechanics.",
+    "version": "${extversion}",
+    "mcversion": "${mcversion}",
+    "url": "https://github.com/Keeg4n/DivineRPG-extended",
+    "updateUrl": "",
+    "authorList": [
+      "Keeg4n"
+    ],
+    "credits": "Built on DivineRPG by Eternaldoom, RadioactiveStud, XolovA and the DivineRPG team. Not affiliated with or endorsed by them.",
+    "logoFile": "",
+    "screenshots": [],
+    "parent": "",
+    "requiredMods": [
+      "divinerpg"
+    ],
+    "dependencies": [
+      "divinerpg"
+    ],
+    "dependants": [],
+    "useDependencyInformation": true
   }
 ]
