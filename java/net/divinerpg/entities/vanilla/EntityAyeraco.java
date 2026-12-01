@@ -1,5 +1,6 @@
 package net.divinerpg.entities.vanilla;
 
+import com.divinerpgextended.boss.AyeracoHorde;
 import net.divinerpg.entities.base.EntityDivineRPGBoss;
 import net.divinerpg.entities.vanilla.projectile.EntityEnderTripletFireball;
 import net.divinerpg.libs.Sounds;
@@ -92,6 +93,7 @@ public class EntityAyeraco extends EntityDivineRPGBoss {
 
     @Override
     protected void updateAITasks() {
+        if (AyeracoHorde.steer(this)) return; // the aerie horde of DivineRPG Extended flies on its own (kites)
         super.updateAITasks();
 
         if(getHealth() * 2 < getMaxHealth()) {
@@ -218,6 +220,7 @@ public class EntityAyeraco extends EntityDivineRPGBoss {
     }
 
     protected void teleportRandomUp(World par1) {
+        if (AyeracoHorde.blink(this)) return; // the aerie horde blinks within its island, not into the abyss
         par1.playSoundAtEntity(this, Sounds.ayeracoTeleport.getPrefixedName(), 2.0F, 0.4F / (this.rand.nextFloat() * 0.4F + 0.8F));
         this.motionY = 20;
         this.motionX = this.rand.nextInt(5);
