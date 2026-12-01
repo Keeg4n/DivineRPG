@@ -36,7 +36,10 @@ public class EntityCarol extends EntityThrowable {
     @Override
     public void onUpdate()  {
         super.onUpdate();
-        if (!this.worldObj.isRemote) NetherArsenal.bounce(this.worldObj, this); // notes bounce off walls (DivineRPG Extended)
+        if (!this.worldObj.isRemote) { // DivineRPG Extended: notes bounce off walls and live NOTE_LIFE ticks
+            NetherArsenal.bounce(this.worldObj, this);
+            if (this.ticksExisted > NetherArsenal.NOTE_LIFE) this.setDead();
+        }
         if (color >= 24) {
         	color = 0;
         }

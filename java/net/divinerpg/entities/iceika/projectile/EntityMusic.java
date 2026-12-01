@@ -35,7 +35,10 @@ public class EntityMusic extends EntityThrowable {
     @Override
     public void onUpdate()  {
         super.onUpdate();
-        if (!this.worldObj.isRemote) NetherArsenal.bounce(this.worldObj, this); // notes bounce off walls (DivineRPG Extended)
+        if (!this.worldObj.isRemote) { // DivineRPG Extended: notes bounce off walls and live NOTE_LIFE ticks
+            NetherArsenal.bounce(this.worldObj, this);
+            if (this.ticksExisted > NetherArsenal.NOTE_LIFE) this.setDead();
+        }
         this.worldObj.spawnParticle("note", this.posX, this.posY, this.posZ, (double)color / 24.0D, 0.0D, 0.0D);
     }
 
