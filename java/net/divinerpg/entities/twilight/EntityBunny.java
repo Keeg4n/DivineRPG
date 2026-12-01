@@ -91,7 +91,7 @@ public class EntityBunny extends EntityDivineRPGTameable {
 			if(held != null && held.getItem() instanceof ItemFood) {
 				ItemFood food = (ItemFood)held.getItem();
 
-				if(food.isWolfsFavoriteMeat() && this.getHealth() < 20) {
+				if(food.isWolfsFavoriteMeat() && this.getHealth() < this.getMaxHealth()) { // up to the trained maximum, not 20 (DivineRPG Extended)
 					if(!player.capabilities.isCreativeMode) {
 						--held.stackSize;
 					}

@@ -14,6 +14,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.trinket.AccessorySources;
+
 public class EntityWorkshopTinkerer extends EntityDivineRPGVillager {
 	
 	private static final String[] MESSAGE = {"message.merchant.ho", "message.merchant.out", "message.merchant.in", "message.merchant.burr"};
@@ -66,5 +68,12 @@ public class EntityWorkshopTinkerer extends EntityDivineRPGVillager {
 	@Override
 	public String mobName() {
 		return "Workshop Tinkerer";
+	}
+
+	/** Sneak + right click: merging accessories instead of trading (DivineRPG Extended). */
+	@Override
+	public boolean talk(EntityPlayer p) {
+		if(!this.worldObj.isRemote) AccessorySources.combine(p);
+		return true;
 	}
 }

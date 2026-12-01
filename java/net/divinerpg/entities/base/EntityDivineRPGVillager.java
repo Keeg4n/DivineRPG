@@ -34,6 +34,10 @@ import net.minecraft.world.World;
 
 import com.divinerpgextended.arcana.ArcanaMerchants;
 import com.divinerpgextended.magic.ArcanaPrices;
+import com.divinerpgextended.bestiary.Bestiary;
+import com.divinerpgextended.fishing.FishingEvents;
+import com.divinerpgextended.trinket.AccessorySources;
+import com.divinerpgextended.trinket.JackOMan;
 
 public abstract class EntityDivineRPGVillager extends EntityVillager {
 
@@ -147,9 +151,13 @@ public abstract class EntityDivineRPGVillager extends EntityVillager {
 
     @Override
     public boolean interact(EntityPlayer var1) {
-        // DivineRPG Extended: an Arcana merchant does not talk to one who is too early; sneaking - a talk instead of trading
+        // DivineRPG Extended: an Arcana merchant does not talk to one who is too early; sneaking - a talk instead of trading; then the
+        // extra trades, on both sides (Divine builds the trade list on the client too); false from them - no trading now
         if (!ArcanaMerchants.receives(this, var1)) return true;
         if (var1.isSneaking() && talk(var1)) return true;
+        if (!FishingEvents.beforeTrade(this, var1) || !JackOMan.beforeTrade(this, var1)) return true;
+        AccessorySources.beforeTrade(this, var1);
+        if (!Bestiary.beforeTrade(this, var1)) return true;
         if (!this.worldObj.isRemote) {
             extraInteract(var1);
             var1.openGui(DivineRPG.instance, guiID(), this.worldObj, getEntityId(), 0, 0);

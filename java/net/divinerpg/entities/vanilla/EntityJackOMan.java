@@ -19,6 +19,8 @@ import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.trinket.JackOMan;
+
 public class EntityJackOMan extends EntityDivineRPGVillager {
 	
 	private static final String[] MESSAGE = {"message.jackoman.boo", "message.jackoman.lost", "message.jackoman.hurah", "message.jackoman.seen"};
@@ -118,5 +120,12 @@ public class EntityJackOMan extends EntityDivineRPGVillager {
 	@Override
 	public boolean getCanSpawnHere() {
 		return this.isValidLightLevel() && super.getCanSpawnHere();
+	}
+
+	/** Sneak + right click: an order for the night instead of trading (DivineRPG Extended). */
+	@Override
+	public boolean talk(EntityPlayer p) {
+		if(!this.worldObj.isRemote) JackOMan.talk(p);
+		return true;
 	}
 }
