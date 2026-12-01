@@ -1,5 +1,6 @@
 package net.divinerpg.items.base;
 
+import com.divinerpgextended.perk.Ammo;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -121,7 +122,7 @@ public class ItemModBow extends ItemBow {
         if (event.isCanceled()) return;
         maxItemUse = event.charge;
         boolean infiniteAmmo = !needArrow || player.capabilities.isCreativeMode || EnchantmentHelper.getEnchantmentLevel(Enchantment.infinity.effectId, stack) > 0;
-        if (infiniteAmmo || player.inventory.hasItem(arrow)) {
+        if (infiniteAmmo || Ammo.canShoot(player.inventory, arrow)) {
         	float timeRatio = DEFAULT_MAX_USE_DURATION/this.getMaxItemUseDuration(stack);
             float scaledItemUse = ((float) maxItemUse / 20.0F)*timeRatio;
             scaledItemUse = (scaledItemUse * scaledItemUse + scaledItemUse * 2) / 3;
@@ -140,7 +141,7 @@ public class ItemModBow extends ItemBow {
             if (!unbreakable) stack.damageItem(1, player);
             world.playSoundAtEntity(player, this.sound, 1.0F, 1.0F / (itemRand.nextFloat() * 0.4F + 1.2F) + scaledItemUse * 0.5F);
             if (infiniteAmmo) entityarrow.canBePickedUp = 2;
-            else player.inventory.consumeInventoryItem(arrow);
+            else Ammo.spendShot(player.inventory, arrow);
             if (!world.isRemote) world.spawnEntityInWorld(entityarrow);
         }
     }
@@ -167,8 +168,8 @@ public class ItemModBow extends ItemBow {
         ArrowNockEvent nockEvent = new ArrowNockEvent(player, stack);
         MinecraftForge.EVENT_BUS.post(nockEvent);
         if (nockEvent.isCanceled()) return nockEvent.result;
-        boolean infiniteAmmo = !needArrow || player.capabilities.isCreativeMode || (EnchantmentHelper.getEnchantmentLevel(Enchantment.infinity.effectId, stack) > 0 && player.inventory.hasItem(arrow));
-        if (infiniteAmmo || player.inventory.hasItem(arrow))
+        boolean infiniteAmmo = !needArrow || player.capabilities.isCreativeMode || (EnchantmentHelper.getEnchantmentLevel(Enchantment.infinity.effectId, stack) > 0 && Ammo.canShoot(player.inventory, arrow));
+        if (infiniteAmmo || Ammo.canShoot(player.inventory, arrow))
             player.setItemInUse(stack, this.getMaxItemUseDuration(stack));
         return stack;
     }

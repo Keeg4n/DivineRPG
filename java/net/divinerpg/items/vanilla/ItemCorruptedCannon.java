@@ -1,5 +1,6 @@
 package net.divinerpg.items.vanilla;
 
+import com.divinerpgextended.perk.Ammo;
 import java.util.List;
 import java.util.Random;
 
@@ -34,7 +35,7 @@ public class ItemCorruptedCannon extends ItemMod {
 		if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
 		
 		if(Ticker.tick >= stack.getTagCompound().getLong("CanShootTime")) {
-			if(player.inventory.hasItem(VanillaItemsOther.corruptedBullet) || player.capabilities.isCreativeMode) {
+			if(Ammo.canShoot(player.inventory, VanillaItemsOther.corruptedBullet) || player.capabilities.isCreativeMode) {
 				if(!world.isRemote)world.playSoundAtEntity(player, Sounds.ghastCannon.getPrefixedName(), 1.0F, 1.0F);
 				for(int i = 0; i < 4; i++){
 					EntityThrowable entity = new EntityCorruptedBullet(world, player);
@@ -46,7 +47,7 @@ public class ItemCorruptedCannon extends ItemMod {
 						stack.getTagCompound().setLong("CanShootTime", Ticker.tick + 20);
 					}
 				}
-				if(!player.capabilities.isCreativeMode && !world.isRemote) player.inventory.consumeInventoryItem(VanillaItemsOther.corruptedBullet);
+				if(!player.capabilities.isCreativeMode && !world.isRemote) Ammo.spendShot(player.inventory, VanillaItemsOther.corruptedBullet);
 			}
 		}
 		if(player instanceof EntityPlayerMP)((EntityPlayerMP)player).sendContainerToPlayer(player.inventoryContainer);

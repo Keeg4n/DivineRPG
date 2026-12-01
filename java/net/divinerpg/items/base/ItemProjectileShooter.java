@@ -1,5 +1,6 @@
 package net.divinerpg.items.base;
 
+import com.divinerpgextended.perk.Ammo;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -95,9 +96,9 @@ public class ItemProjectileShooter extends ItemMod {
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
 		if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
 		if(Ticker.tick >= stack.getTagCompound().getLong("CanShootTime")) {
-			if(player.capabilities.isCreativeMode || this.ammo == null || player.inventory.hasItem(ammo)) {
+			if(player.capabilities.isCreativeMode || this.ammo == null || Ammo.canShoot(player.inventory, ammo)) {
 				if(this.uses > -1 && !player.capabilities.isCreativeMode) stack.damageItem(1, player);
-				if(this.ammo != null && !player.capabilities.isCreativeMode) player.inventory.consumeInventoryItem(ammo);
+				if(this.ammo != null && !player.capabilities.isCreativeMode) Ammo.spendShot(player.inventory, ammo);
 				if(!world.isRemote) {
 					world.playSoundAtEntity(player, this.soundName != null ? this.soundName : "random.bow", 1, 1);
 					EntityThrowable bullet = this.hasParticle ? (this.projectileTex != null ? new EntityParticleBullet(world, player, this.damage, this.projectileTex, this.fx) : new EntityParticleBullet(world, player, this.damage, this.ammo, this.fx)) : (this.projectileTex != null ? new EntityShooterBullet(world, player, this.damage, this.projectileTex) : new EntityShooterBullet(world, player, this.damage, this.ammo));
