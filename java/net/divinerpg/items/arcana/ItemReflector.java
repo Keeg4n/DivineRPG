@@ -25,7 +25,7 @@ public class ItemReflector extends ItemMod {
 	
 	@Override
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {	
-		if(!world.isRemote && ArcanaHelper.getProperties(player).useBar(20)) {
+		if(!world.isRemote && ArcanaHelper.getProperties(player).useBar(20, ItemReflector.class)) {
 			if(!world.isRemote)world.playSoundAtEntity(player, Sounds.reflector.getPrefixedName(), 1.0F, 1.0F);
 			EntityThrowable entity = new EntityReflector(world, player);
 			world.spawnEntityInWorld(entity);

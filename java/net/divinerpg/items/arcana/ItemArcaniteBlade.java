@@ -21,7 +21,7 @@ public class ItemArcaniteBlade extends ItemModSword {
 	
 	@Override
 	public boolean onLeftClickEntity(ItemStack stack, EntityPlayer player, Entity entity) {
-		if(!player.worldObj.isRemote && !ArcanaHelper.getProperties(player).useBar(12)) return true;
+		if(!player.worldObj.isRemote && !ArcanaHelper.getProperties(player).useBar(12, ItemArcaniteBlade.class)) return true;
         return false;
     }
 	

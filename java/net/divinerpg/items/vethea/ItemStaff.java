@@ -49,7 +49,7 @@ public class ItemStaff extends ItemMod {
 
 	@Override
 	public ItemStack onItemRightClick(ItemStack par1, World par2, EntityPlayer par3) {
-		if (!par2.isRemote && ArcanaHelper.getProperties(par3).useBar(this.cost)) {		
+		if (!par2.isRemote && ArcanaHelper.getProperties(par3).useBar(this.cost, ItemStaff.class)) {		
 			if(par1.getItem() == VetheaItems.evernight){
 				par3.attackEntityFrom(Util.arcanaSource, 20);
 				par2.spawnEntityInWorld(new EntityEvernightProjectile(par2, par3, this.damage));

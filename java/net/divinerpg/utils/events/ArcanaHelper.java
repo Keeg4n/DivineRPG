@@ -1,5 +1,6 @@
 package net.divinerpg.utils.events;
 
+import com.divinerpgextended.magic.ArcanaRules;
 import com.divinerpgextended.magic.ArcanaReserve;
 import net.divinerpg.DivineRPG;
 import net.divinerpg.network.MessageArcanaBar;
@@ -79,6 +80,19 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
 	}
 	
+	/**
+	 * Arcana spent by an item or armor of DivineRPG (owner - its class): the price, cooldown and potions follow the DivineRPG Extended
+	 * rules for that class (ArcanaRules).
+	 */
+	public boolean useBar(float amount, Class<?> owner) {
+		return ArcanaRules.useBar(this, amount, owner.getName());
+	}
+
+	/** Arcana given back by an item of DivineRPG (the arcana potion), by the DivineRPG Extended rules. */
+	public void forceRegen(float amount, Class<?> owner) {
+		ArcanaRules.forceRegen(this, amount, owner.getName());
+	}
+
 	public void forceRegen(float amount) {
 		barValue += amount;
 		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);

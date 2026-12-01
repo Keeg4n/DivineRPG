@@ -60,13 +60,13 @@ public class ItemStaffStarlight extends ItemModRanged {
             if (side == 5) ++blockX;
 
             if (stack.getItem() == ArcanaItems.staffStarlight) {
-                if (!world.isRemote && ArcanaHelper.getProperties(player).useBar(25)) {
+                if (!world.isRemote && ArcanaHelper.getProperties(player).useBar(25, ItemStaffStarlight.class)) {
                     for (int i = 0; i < 8; i++)
                         world.spawnEntityInWorld(new EntityStar(world, (double) blockX + 0.5D, (double) blockY + 25D, (double) blockZ + 0.5D));
                     Sounds.playSound(Sounds.starlight, world, player, 1.0F, 0.5F);
                 }
             } else {
-                if (!world.isRemote && ArcanaHelper.getProperties(player).useBar(5)) {
+                if (!world.isRemote && ArcanaHelper.getProperties(player).useBar(5, ItemStaffStarlight.class)) {
                     world.spawnEntityInWorld(new EntityStar(world, (double) blockX + 0.5D, (double) blockY + 25D, (double) blockZ + 0.5D));
                     Sounds.playSound(player, world, Sounds.starlight);
                 }

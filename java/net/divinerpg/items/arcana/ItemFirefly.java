@@ -30,7 +30,7 @@ public class ItemFirefly extends ItemMod {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if(!world.isRemote && ArcanaHelper.getProperties(player).useBar(arcana)){
+        if(!world.isRemote && ArcanaHelper.getProperties(player).useBar(arcana, ItemFirefly.class)){
             Sounds.playSound(player, world, Sounds.firefly);
             EntityFirefly e = new EntityFirefly(world, player);
             world.spawnEntityInWorld(e);

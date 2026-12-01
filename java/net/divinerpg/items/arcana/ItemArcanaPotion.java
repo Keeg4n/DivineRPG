@@ -32,7 +32,7 @@ public class ItemArcanaPotion extends ItemMod {
     @Override
     public ItemStack onEaten(ItemStack stack, World world, EntityPlayer player) {
         if (!player.capabilities.isCreativeMode) stack.stackSize--;
-        ArcanaHelper.getProperties(player).forceRegen(amountToAdd);
+        ArcanaHelper.getProperties(player).forceRegen(amountToAdd, ItemArcanaPotion.class);
         player.triggerAchievement(DivineRPGAchievements.yuk);
         return stack;
     }

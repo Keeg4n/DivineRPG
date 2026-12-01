@@ -23,7 +23,7 @@ public class ItemGhostbane extends ItemMod {
 	public boolean onItemUse(ItemStack i, EntityPlayer p, World w, int x, int y, int z, int i1, float j, float k, float l) {
 		EntityWraith wraith = new EntityWraith(w, p);
 		if(!w.isRemote){
-			if(ArcanaHelper.getProperties(p).useBar(200)) {
+			if(ArcanaHelper.getProperties(p).useBar(200, ItemGhostbane.class)) {
 				wraith.setLocationAndAngles(x, y + 1, z, 0.0F, 0.0F);
 				w.spawnEntityInWorld(wraith);
 				return true;

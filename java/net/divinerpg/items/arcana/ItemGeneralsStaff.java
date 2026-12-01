@@ -35,7 +35,7 @@ public class ItemGeneralsStaff extends ItemMod {
 		if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
 		
 		if(Ticker.tick >= stack.getTagCompound().getLong("CanShootTime")) {
-			if(!world.isRemote && ArcanaHelper.getProperties(player).useBar(20)) {
+			if(!world.isRemote && ArcanaHelper.getProperties(player).useBar(20, ItemGeneralsStaff.class)) {
 				world.playSoundAtEntity(player, Sounds.starlight.getPrefixedName(), 1.0F, 1.0F);
 				EntityThrowable entity = new EntityGeneralsStaff(world, player);
 				world.spawnEntityInWorld(entity);

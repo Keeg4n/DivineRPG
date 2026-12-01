@@ -24,7 +24,7 @@ public class ItemDivineAccumulator extends ItemMod {
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         int x = (int) player.posX, y = (int) player.posY, z = (int) player.posZ;
-        if (ArcanaHelper.getProperties(player).useBar(80)) {
+        if (ArcanaHelper.getProperties(player).useBar(80, ItemDivineAccumulator.class)) {
             if (!world.isRemote) {
                 DivineRPG.network.sendToDimension(new MessageDivineAccumulator(x, y, z), player.dimension);
                 world.playSoundAtEntity(player, Sounds.divineAccumulator.getPrefixedName(), 1, 1);

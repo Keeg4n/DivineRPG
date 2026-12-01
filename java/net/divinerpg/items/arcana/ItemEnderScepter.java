@@ -63,7 +63,7 @@ public class ItemEnderScepter extends ItemMod {
 
 				// an ender weapon's pin or a protected region forbids the teleport: no teleport, no arcana spent
 				if(!TeleportGuard.itemTeleport(par3, var23 + 0.5D, var24, var25 + 0.5D)) return par1;
-				if(ArcanaHelper.getProperties(par3).useBar(75)) {
+				if(ArcanaHelper.getProperties(par3).useBar(75, ItemEnderScepter.class)) {
 					par3.getLook(1);
 					this.teleportTo(par3, par2, (double)var23, (double)var24, (double)var25);
 				}

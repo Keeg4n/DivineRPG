@@ -33,7 +33,7 @@ public class ItemAttractor extends ItemMod {
 	
 	@Override
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {	
-		if(!world.isRemote && ArcanaHelper.getProperties(player).useBar(20)) {
+		if(!world.isRemote && ArcanaHelper.getProperties(player).useBar(20, ItemAttractor.class)) {
 			if(!world.isRemote)world.playSoundAtEntity(player, Sounds.reflector.getPrefixedName(), 1.0F, 1.0F);
 			EntityThrowable entity = new EntityAttractor(world, player);
 			world.spawnEntityInWorld(entity);

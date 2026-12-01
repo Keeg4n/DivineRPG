@@ -39,7 +39,7 @@ public class ItemArcaniteBlaster extends ItemMod {
 		if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
 		
 		if(Ticker.tick >= stack.getTagCompound().getLong("CanShootTime")) {
-			if(ArcanaHelper.getProperties(player).useBar(20)) {
+			if(ArcanaHelper.getProperties(player).useBar(20, ItemArcaniteBlaster.class)) {
 			if(!world.isRemote)world.playSoundAtEntity(player, Sounds.ghastCannon.getPrefixedName(), 1.0F, 1.0F);
 				for(int i = 0; i < 30; i++) {
 					EntityThrowable entity = new EntityShooterBullet(world, player, 23, EntityResourceLocation.arcaniteBlaster.toString());

@@ -26,7 +26,7 @@ public class ItemArcaniumSaber extends ItemModSword {
 
 	@Override
 	public boolean onLeftClickEntity(ItemStack stack, EntityPlayer player, Entity entity) {
-		if (ArcanaHelper.getProperties(player).useBar(12)) {
+		if (ArcanaHelper.getProperties(player).useBar(12, ItemArcaniumSaber.class)) {
 			Sounds.playSound(player, player.worldObj, Sounds.arcaniumSaber);
 			return false;
 		}

@@ -59,7 +59,7 @@ public class ItemMeteorMash extends ItemMod {
             if (side == 4) --blockX;
             if (side == 5) ++blockX;
 
-                if (!world.isRemote && ArcanaHelper.getProperties(player).useBar(35)) {
+                if (!world.isRemote && ArcanaHelper.getProperties(player).useBar(35, ItemMeteorMash.class)) {
                     world.spawnEntityInWorld(new EntityMeteor(world, (double) blockX + 0.5D, (double) blockY + 25D, (double) blockZ + 0.5D));
                     Sounds.playSound(player, world, Sounds.starlight);
                 }

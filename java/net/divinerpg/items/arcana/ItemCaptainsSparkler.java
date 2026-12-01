@@ -19,7 +19,7 @@ public class ItemCaptainsSparkler extends ItemModRanged {
 
     @Override
     protected boolean additionalRightClickChecks(EntityPlayer player) {
-        return ArcanaHelper.getProperties(player).useBar(15);
+        return ArcanaHelper.getProperties(player).useBar(15, ItemCaptainsSparkler.class);
     }
 
     @Override

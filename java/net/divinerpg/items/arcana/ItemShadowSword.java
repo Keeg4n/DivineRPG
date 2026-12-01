@@ -24,7 +24,7 @@ public class ItemShadowSword extends ItemModSword {
 
     @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase hitter) {
-        if(ArcanaHelper.getProperties((EntityPlayer)hitter).useBar(12)) {
+        if(ArcanaHelper.getProperties((EntityPlayer)hitter).useBar(12, ItemShadowSword.class)) {
     		target.worldObj.playSoundAtEntity(target, Sounds.shadowSaber.getPrefixedName(), 1.0F, 1.0F);
         	hitter.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 5 * 20, 1));
         }

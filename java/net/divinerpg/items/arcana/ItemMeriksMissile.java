@@ -71,7 +71,7 @@ public class ItemMeriksMissile extends ItemModBow {
 		if(stack.getItem() == ArcanaItems.meriksMissile){
 			int var6 = this.getMaxItemUseDuration(stack) - par4;
 			boolean var5 = player.capabilities.isCreativeMode || EnchantmentHelper.getEnchantmentLevel(Enchantment.infinity.effectId, stack) > 0;
-			if(ArcanaHelper.getProperties(player).useBar(arcana)) {
+			if(ArcanaHelper.getProperties(player).useBar(arcana, ItemMeriksMissile.class)) {
 				float var7 = (float)var6 / 20.0F;
 				var7 = (var7 * var7 + var7 * 2.0F) / 3.0F;
 				if ((double)var7 < 0.1D) return;

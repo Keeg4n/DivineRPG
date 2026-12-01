@@ -31,7 +31,7 @@ public class ItemFrozenCharge extends ItemMod {
     public boolean onItemUse(ItemStack stack, EntityPlayer p, World w, int i, int j, int k, int side, float f1, float f2, float f3) {
         Block b = w.getBlock(i, j, k);
 
-        if (b == ArcanaBlocks.arcaniumPower && ArcanaHelper.getProperties(p).useBar(200)) {
+        if (b == ArcanaBlocks.arcaniumPower && ArcanaHelper.getProperties(p).useBar(200, ItemFrozenCharge.class)) {
             w.playSoundAtEntity(p, Sounds.starlight.getPrefixedName(), 1.0F, 1.0F);
 
             Block lastb1 = null;

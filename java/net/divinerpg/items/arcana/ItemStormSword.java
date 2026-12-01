@@ -15,7 +15,7 @@ public class ItemStormSword extends ItemModSword {
 
     @Override
     protected boolean canUseSpecialEffect(EntityPlayer player) {
-        return ArcanaHelper.getProperties(player).useBar(20);
+        return ArcanaHelper.getProperties(player).useBar(20, ItemStormSword.class);
     }
 
     @Override
