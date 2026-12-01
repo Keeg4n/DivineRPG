@@ -286,4 +286,10 @@ public class Util {
         c.set(x, y, z);
         return c;
     }
+
+    /** Gives a stack to the player; what does not fit falls at their feet. */
+    public static void giveOrDrop(EntityPlayer player, ItemStack stack) {
+        if (!player.inventory.addItemStackToInventory(stack)) player.worldObj.spawnEntityInWorld(new net.minecraft.entity.item.EntityItem(player.worldObj, player.posX, player.posY + 0.5, player.posZ, stack));
+        player.inventoryContainer.detectAndSendChanges();
+    }
 }

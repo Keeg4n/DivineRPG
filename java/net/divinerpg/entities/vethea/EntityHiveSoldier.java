@@ -108,4 +108,11 @@ public class EntityHiveSoldier extends EntityDivineRPGMob {
 	public String mobName() {
 		return "Hive Soldier";
 	}
+
+    /** The Hive Queen counts her swarm. */
+    @Override
+    public void onDeath(DamageSource source) {
+        super.onDeath(source);
+        EntityHiveQueen.swarmLost(this, source);
+    }
 }

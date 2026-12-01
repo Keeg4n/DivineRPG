@@ -7,6 +7,7 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
 public class EntityHoverStinger extends EntityDivineRPGMob {
@@ -105,4 +106,11 @@ public class EntityHoverStinger extends EntityDivineRPGMob {
 	public String mobName() {
 		return "Hover Stinger";
 	}
+
+    /** The Hive Queen counts her swarm. */
+    @Override
+    public void onDeath(DamageSource source) {
+        super.onDeath(source);
+        EntityHiveQueen.swarmLost(this, source);
+    }
 }

@@ -1,14 +1,35 @@
 package net.divinerpg.entities.vethea;
 
+import java.util.List;
+
 import net.divinerpg.entities.base.EntityDivineRPGBoss;
 import net.divinerpg.libs.Sounds;
 import net.divinerpg.utils.items.VetheaItems;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.item.EntityXPOrb;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 
+import com.divinerpgextended.boss.BossMinions;
+
+/**
+ * The Hive Queen, the first Vethea boss, cannot be hurt: her swarm must be killed. As soon as a player comes within {@link #ENGAGE}
+ * blocks she releases the swarm, and her health bar shows how much of it is left ({@link #swarmSize}: 20 and 6 more for each player
+ * beyond the first). In the last third the swarm is thicker and the dream presses down (weakness and nausea). Everyone left the arena -
+ * the fight starts over. The swarm is killed - she dies, with the usual trophies credited to the one who killed the last of it.
+ */
 public class EntityHiveQueen extends EntityDivineRPGBoss {
+
+    public static final int BASE_SWARM = 20, SWARM_PER_PLAYER = 6, ENGAGE = 16, LEAVE = 32;
+    private static final String LEFT = "dreSwarmLeft", SWARM = "dreSwarmNeed", WOKEN = "dreWake";
 
     private int spawnTick;
     private int deathTicks;
@@ -34,6 +55,11 @@ public class EntityHiveQueen extends EntityDivineRPGBoss {
         this.getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(net.divinerpg.entities.base.EntityStats.hiveQueenFollowRange);
     }
 
+    /** The swarm to kill for this many players. */
+    public static int swarmSize(int players) {
+        return BASE_SWARM + SWARM_PER_PLAYER * Math.max(0, players - 1);
+    }
+
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
@@ -54,6 +80,83 @@ public class EntityHiveQueen extends EntityDivineRPGBoss {
         }
 
         this.spawnTick--;
+        if (!this.worldObj.isRemote && getHealth() > 0 && !getEntityData().getBoolean(WOKEN)) swarmFight();
+    }
+
+    private void swarmFight() {
+        NBTTagCompound data = getEntityData();
+        int left = data.getInteger(LEFT);
+        List<EntityPlayer> near = playersWithin(left > 0 ? LEAVE : ENGAGE);
+        if (near.isEmpty()) {
+            if (left > 0) { // everyone left - the dream let go, start over
+                data.setInteger(LEFT, 0);
+                setHealth(getMaxHealth());
+            }
+            return;
+        }
+        if (left == 0) {
+            left = swarmSize(near.size());
+            data.setInteger(LEFT, left);
+            data.setInteger(SWARM, left);
+            this.worldObj.playSoundAtEntity(this, "mob.wither.spawn", 1.0F, 1.6F);
+        }
+        int swarm = Math.max(1, data.getInteger(SWARM));
+        setHealth(Math.max(1, getMaxHealth() * left / swarm)); // the bar shows how much of the swarm remains
+        boolean lastThird = left * 3 <= swarm;
+        if (this.ticksExisted % (lastThird ? 30 : 50) == 0 && BossMinions.count(this) < 4 + 2 * near.size()) releaseSwarm(lastThird ? 2 : 1);
+        if (lastThird && this.ticksExisted % 100 == 0) {
+            for (EntityPlayer p : near) {
+                p.addPotionEffect(new PotionEffect(Potion.weakness.id, 80, 0));
+                p.addPotionEffect(new PotionEffect(Potion.confusion.id, 80, 0));
+            }
+        }
+        if (this.ticksExisted % 20 == 0) ((WorldServer) this.worldObj).func_147487_a("witchMagic", this.posX, this.posY + 2, this.posZ, 6, 1, 1, 1, 0);
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<EntityPlayer> playersWithin(double r) {
+        return this.worldObj.getEntitiesWithinAABB(EntityPlayer.class, this.boundingBox.expand(r, r / 2, r));
+    }
+
+    private void releaseSwarm(int n) {
+        for (int i = 0; i < n; i++) {
+            EntityLiving m = this.rand.nextBoolean() ? new EntityHoverStinger(this.worldObj) : new EntityHiveSoldier(this.worldObj);
+            m.setLocationAndAngles(this.posX + this.rand.nextGaussian() * 2, this.posY + 1, this.posZ + this.rand.nextGaussian() * 2, this.rand.nextFloat() * 360, 0);
+            BossMinions.mark(m, this);
+            this.worldObj.spawnEntityInWorld(m);
+        }
+    }
+
+    /** One of her swarm was killed by a player (called by the hover stinger and the hive soldier): the last one wakes her. */
+    public static void swarmLost(EntityLivingBase minion, DamageSource source) {
+        if (minion.worldObj.isRemote || !BossMinions.isMinion(minion) || !(source.getEntity() instanceof EntityPlayer)) return;
+        EntityPlayer killer = (EntityPlayer) source.getEntity();
+        String owner = minion.getEntityData().getString(BossMinions.OWNER);
+        for (Object o : minion.worldObj.getEntitiesWithinAABB(EntityHiveQueen.class, minion.boundingBox.expand(96, 48, 96))) {
+            EntityHiveQueen q = (EntityHiveQueen) o;
+            if (!q.getUniqueID().toString().equals(owner) || q.getHealth() <= 0) continue;
+            int left = q.getEntityData().getInteger(LEFT);
+            if (left <= 0) return;
+            q.getEntityData().setInteger(LEFT, --left);
+            com.divinerpgextended.debug.Debug.note(killer, "Hive Queen: swarm -1, remaining " + left);
+            if (left == 0) q.wake(killer);
+            return;
+        }
+    }
+
+    /** The swarm is killed: she dies from "awakening" - a hit on behalf of the finisher (credit and trophies as usual). */
+    private void wake(EntityPlayer by) {
+        getEntityData().setBoolean(WOKEN, true);
+        this.hurtResistantTime = 0;
+        attackEntityFrom(DamageSource.causePlayerDamage(by), getMaxHealth() * 10);
+        this.worldObj.playSoundAtEntity(this, "random.levelup", 1.0F, 0.6F);
+    }
+
+    /** Nothing hurts her but the awakening (and the void). */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (!this.worldObj.isRemote && source != DamageSource.outOfWorld && !getEntityData().getBoolean(WOKEN)) return false;
+        return super.attackEntityFrom(source, amount);
     }
 
     @Override

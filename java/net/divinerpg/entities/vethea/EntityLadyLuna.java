@@ -9,6 +9,7 @@ import net.divinerpg.entities.base.EntityStats;
 import net.divinerpg.entities.vethea.projectile.EntityBouncingProjectile;
 import net.divinerpg.entities.vethea.projectile.EntityEvernightProjectile;
 import net.divinerpg.libs.Sounds;
+import net.divinerpg.utils.Util;
 import net.divinerpg.utils.blocks.VetheaBlocks;
 import net.divinerpg.utils.items.VetheaItems;
 import net.minecraft.block.material.Material;
@@ -26,7 +27,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
 import com.divinerpgextended.vethea.DreamItem;
-import com.divinerpgextended.vethea.HiveTimer;
 import com.divinerpgextended.vethea.Nightmare;
 import com.divinerpgextended.vethea.WeaponKind;
 
@@ -251,7 +251,7 @@ public class EntityLadyLuna extends EntityDivineRPGBoss {
         super.onDeath(source);
         if (this.worldObj.isRemote) return;
         for (Object o : this.worldObj.getEntitiesWithinAABB(EntityPlayer.class, this.boundingBox.expand(SHARD_AREA, 32, SHARD_AREA)))
-            HiveTimer.give((EntityPlayer) o, DreamItem.stack(DreamItem.LUNAR_SHARD, SHARDS));
+            Util.giveOrDrop((EntityPlayer) o, DreamItem.stack(DreamItem.LUNAR_SHARD, SHARDS));
     }
 
     @Override
