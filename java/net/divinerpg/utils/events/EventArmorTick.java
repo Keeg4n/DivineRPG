@@ -32,6 +32,9 @@ public class EventArmorTick {
     	
 	@SubscribeEvent
     public void onTickEvent(PlayerTickEvent evt) {
+        // another player on this client (FML ticks them there too): their armor works on the server, here it only changed this
+        // client's copy of them, which nothing shows. The local player (and every player on the server) is a client world entity
+        if (!evt.player.isClientWorld()) return;
         // the worn armor is per call: the client and the integrated server call this one handler from two threads at once
         Item boots, body, legs, helmet;
         ItemStack stackBoots = evt.player.inventory.armorItemInSlot(0);
