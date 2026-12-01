@@ -120,7 +120,7 @@ public class EntityHiveQueen extends EntityDivineRPGBoss {
             int left = q.getEntityData().getInteger(LEFT);
             if (left <= 0) return;
             q.getEntityData().setInteger(LEFT, --left);
-            com.divinerpgextended.debug.Debug.note(killer, "Hive Queen: swarm -1, remaining " + left);
+            if (com.divinerpgextended.core.Trace.on(killer)) com.divinerpgextended.core.Trace.note(killer, "Hive Queen: swarm -1, remaining " + left);
             if (left == 0) q.wake(killer);
             return;
         }
