@@ -1,5 +1,6 @@
 package net.divinerpg.utils;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
@@ -8,6 +9,7 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
+import cpw.mods.fml.relauncher.ReflectionHelper;
 import net.divinerpg.DivineRPG;
 import net.divinerpg.blocks.base.BlockModSlab;
 import net.divinerpg.items.base.ItemModSlab;
@@ -17,12 +19,15 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityList.EntityEggInfo;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.Item.ToolMaterial;
 import net.minecraft.item.ItemArmor.ArmorMaterial;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
@@ -232,10 +237,30 @@ public class Util {
     	return coords;
     }
     
+    /** EntityPlayer.spawnChunkMap (a Forge field, the same name everywhere), looked up once: it was looked up twice a tick for each player in Vethea. */
+    private static Field spawnChunkMap;
+    
     public static HashMap<Integer, ChunkCoordinates> getPlayerSpawnChunkMap(EntityPlayer player) {
-        String[] spawnChunkMapNames = new String[] { "spawnChunkMap", "spawnChunkMap", "spawnChunkMap" };
-        HashMap<Integer, ChunkCoordinates> map = (HashMap<Integer, ChunkCoordinates>)ObfuscationReflectionHelper.getPrivateValue(EntityPlayer.class, player, spawnChunkMapNames);
-        return map;
+        if (spawnChunkMap == null) spawnChunkMap = ReflectionHelper.findField(EntityPlayer.class, "spawnChunkMap");
+        try {
+            return (HashMap<Integer, ChunkCoordinates>)spawnChunkMap.get(player);
+        } catch (IllegalAccessException e) {
+            throw new ReflectionHelper.UnableToAccessFieldException(new String[] { "spawnChunkMap" }, e);
+        }
+    }
+    
+    /**
+     * addPotionEffect(new PotionEffect(id, duration, amplifier, true)) for an effect that is applied again every tick (armor sets, auras).
+     * When the entity already has it stronger, or as strong and (for a mob) at least as long, addPotionEffect would only extend it in
+     * place (combine) or leave it as it is, and then send it to the player's client again and re-apply its unchanged attribute modifiers
+     * (a packet a tick for a player); here it is only extended. Mobs of other mods may override addPotionEffect, so for mobs only the
+     * calls that change nothing are skipped.
+     */
+    public static void refreshAmbientEffect(EntityLivingBase e, int id, int duration, int amplifier) {
+        PotionEffect p = new PotionEffect(id, duration, amplifier, true), cur = e.getActivePotionEffect(Potion.potionTypes[id]);
+        if (cur != null && e.isPotionApplicable(p) && (cur.getAmplifier() > amplifier
+                || cur.getAmplifier() == amplifier && (e instanceof EntityPlayer || cur.getDuration() >= duration))) cur.combine(p);
+        else e.addPotionEffect(p);
     }
     
     public static Entity findEntityByUUID(String uuid, World world) {

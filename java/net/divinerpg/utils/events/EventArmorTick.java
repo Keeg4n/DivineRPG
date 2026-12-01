@@ -4,6 +4,7 @@ import java.util.List;
 
 import net.divinerpg.libs.DivineRPGAchievements;
 import net.divinerpg.utils.FlyingHelper;
+import net.divinerpg.utils.Util;
 import net.divinerpg.utils.config.ConfigurationHelper;
 import net.divinerpg.utils.items.ArcanaItems;
 import net.divinerpg.utils.items.IceikaItems;
@@ -13,15 +14,10 @@ import net.divinerpg.utils.items.VetheaItems;
 import net.divinerpg.utils.material.EnumArmor;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityMob;
-import net.minecraft.entity.player.PlayerCapabilities;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.world.World;
-import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.PlayerTickEvent;
 
@@ -29,20 +25,18 @@ public class EventArmorTick {
 	
 	private float                flyTemp;
 
-    private Item                 boots          = null;
-    private Item                 body           = null;
-    private Item                 legs           = null;
-    private Item                 helmet         = null;
-
     public static final String[] isImmuneToFire = new String[] { "ae", "field_70178_ae", "isImmuneToFire" };
     public static final String[] isJumping      = new String[] { "bc", "field_70703_bu", "isJumping" };
     public static final String[] walkSpeed      = new String[] { "g", "field_75097_g", "walkSpeed" };
 
-    private World                world;
     	
 	@SubscribeEvent
     public void onTickEvent(PlayerTickEvent evt) {
-        world = evt.player.worldObj;
+        // another player on this client (FML ticks them there too): their armor works on the server, here it only changed this
+        // client's copy of them, which nothing shows. The local player (and every player on the server) is a client world entity
+        if (!evt.player.isClientWorld()) return;
+        // the worn armor is per call: the client and the integrated server call this one handler from two threads at once
+        Item boots, body, legs, helmet;
         ItemStack stackBoots = evt.player.inventory.armorItemInSlot(0);
         ItemStack stackLegs = evt.player.inventory.armorItemInSlot(1);
         ItemStack stackBody = evt.player.inventory.armorItemInSlot(2);
@@ -104,7 +98,7 @@ public class EventArmorTick {
         
         //Korma
         if (boots == ArcanaItems.kormaBoots && body == ArcanaItems.kormaBody && legs == ArcanaItems.kormaLegs && helmet == ArcanaItems.kormaHelmet) {
-        	ArcanaHelper.getProperties(evt.player).regen(1);
+        	ArcanaHelper.getProperties(evt.player).tickRegen(1); // the bar goes to the client at the end of the tick (updateAllBars)
         }
 
         //Vemos
@@ -117,7 +111,7 @@ public class EventArmorTick {
 
         //Mortum
         if (boots == TwilightItemsArmor.mortumBoots && body == TwilightItemsArmor.mortumChestplate && legs == TwilightItemsArmor.mortumLeggings && helmet == TwilightItemsArmor.mortumHelmet) {
-            evt.player.addPotionEffect(new PotionEffect(Potion.nightVision.id, 210, 10, true));
+            Util.refreshAmbientEffect(evt.player, Potion.nightVision.id, 210, 10);
         }
 
         //Skythern
@@ -129,14 +123,14 @@ public class EventArmorTick {
         if ((boots == VanillaItemsArmor.netheriteBoots && legs == VanillaItemsArmor.netheriteLegs && body == VanillaItemsArmor.netheriteBody && helmet == VanillaItemsArmor.netheriteHelmet)
                 || (boots == VanillaItemsArmor.infernoBoots && legs == VanillaItemsArmor.infernoLegs && body == VanillaItemsArmor.infernoBody && helmet == VanillaItemsArmor.infernoHelmet)
                 || (boots == VanillaItemsArmor.bedrockBoots && legs == VanillaItemsArmor.bedrockLegs && body == VanillaItemsArmor.bedrockBody && helmet == VanillaItemsArmor.bedrockHelmet)) {
-            evt.player.addPotionEffect(new PotionEffect(Potion.fireResistance.id, 40, 0, true));
+            Util.refreshAmbientEffect(evt.player, Potion.fireResistance.id, 40, 0);
         }
 
         //Aquastrive
         if (boots == VanillaItemsArmor.aquastriveBoots && body == VanillaItemsArmor.aquastriveBody && legs == VanillaItemsArmor.aquastriveLegs && helmet == VanillaItemsArmor.aquastriveHelmet) {
             float speed = 1.1F;
             boolean isJumping = false;
-            isJumping = (Boolean) ObfuscationReflectionHelper.getPrivateValue(EntityLivingBase.class, evt.player, EventArmorFullSet.isJumping);
+            isJumping = evt.player.isJumping; // public by the access transformer (divinerpgextended_at.cfg), it was read by reflection
 
             if (evt.player.isInWater()) {
                 if (!evt.player.isSneaking() && !isJumping) {
@@ -169,13 +163,13 @@ public class EventArmorTick {
         if (boots == VanillaItemsArmor.frozenBoots && body == VanillaItemsArmor.frozenBody && legs == VanillaItemsArmor.frozenLegs && helmet == VanillaItemsArmor.frozenHelmet && !evt.player.worldObj.isRemote && Ticker.tick % 10 == 0) {
             List<Entity> entities = evt.player.worldObj.getEntitiesWithinAABB(EntityMob.class, evt.player.boundingBox.expand(6, 6, 6));
             for(Entity e : entities) {
-            	((EntityMob)e).addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 40, 1, true));
+            	Util.refreshAmbientEffect((EntityMob)e, Potion.moveSlowdown.id, 40, 1);
             }
         }
 
         //Terran
         if (boots == VanillaItemsArmor.terranBoots && body == VanillaItemsArmor.terranBody && legs == VanillaItemsArmor.terranLegs && helmet == VanillaItemsArmor.terranHelmet) {
-            evt.player.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 20, 2, true));
+            Util.refreshAmbientEffect(evt.player, Potion.digSpeed.id, 20, 2);
         }
 
         //Skeleman
@@ -209,7 +203,7 @@ public class EventArmorTick {
         	speedMultiplier = 2.2f;
         }
         
-        ObfuscationReflectionHelper.setPrivateValue(PlayerCapabilities.class, evt.player.capabilities, 0.1f*speedMultiplier, walkSpeed);
+        evt.player.capabilities.walkSpeed = 0.1f*speedMultiplier; // public by the access transformer, it was set by reflection
         
         if(body == VetheaItems.glisteningBody && legs == VetheaItems.glisteningLegs && boots == VetheaItems.glisteningBoots && helmet == VetheaItems.glisteningHood) {
         	evt.player.fallDistance = -0.5F;
@@ -223,7 +217,7 @@ public class EventArmorTick {
         	evt.player.fallDistance = -0.5F;
         }
         
-        if(com.divinerpgextended.accessory.Accessories.wearsItem(evt.player, VetheaItems.minersAmulet)) evt.player.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 1, 2, true));
+        if(com.divinerpgextended.accessory.Accessories.wearsItem(evt.player, VetheaItems.minersAmulet)) Util.refreshAmbientEffect(evt.player, Potion.digSpeed.id, 1, 2);
     }
 
 }

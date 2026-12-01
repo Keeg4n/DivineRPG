@@ -17,9 +17,15 @@ import org.lwjgl.opengl.GL11;
 public class ItemRenderAltar implements IItemRenderer {
 
 	private String texture;
+	/** Made once: a new texture name and a new model, each model with its own new display list that is never freed, were made every frame. */
+	private final ResourceLocation location;
+	private final ModelDramixAltar dramix = new ModelDramixAltar();
+	private final ModelParasectaAltar parasecta = new ModelParasectaAltar();
+	private final ModelExtractor extractor = new ModelExtractor();
 	
 	public ItemRenderAltar(String tex) {
 		texture = tex;
+		location = new ResourceLocation(Reference.PREFIX + "textures/model/" + tex + ".png");
 	}
 	
 	@Override
@@ -34,7 +40,7 @@ public class ItemRenderAltar implements IItemRenderer {
 
 	@Override
 	public void renderItem(ItemRenderType type, ItemStack item, Object ... data) {
-		Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation(Reference.PREFIX + "textures/model/" + texture + ".png"));
+		Minecraft.getMinecraft().getTextureManager().bindTexture(location);
 
 		GL11.glPushMatrix();
 		if(item.getItem() == Item.getItemFromBlock(ArcanaBlocks.dramixAltar)){
@@ -57,7 +63,7 @@ public class ItemRenderAltar implements IItemRenderer {
 			default: 
 				break;
 			}
-			new ModelDramixAltar().render(0.652F);
+			dramix.render(0.652F);
 		}
 		GL11.glPopMatrix();
 		GL11.glPushMatrix();
@@ -81,7 +87,7 @@ public class ItemRenderAltar implements IItemRenderer {
 			default: 
 				break;
 			}
-			new ModelParasectaAltar().render(0.652F);
+			parasecta.render(0.652F);
 		}
 		GL11.glPopMatrix();
 		GL11.glPushMatrix();
@@ -105,7 +111,7 @@ public class ItemRenderAltar implements IItemRenderer {
 			default: 
 				break;
 			}
-			new ModelExtractor().render(0.0652F);
+			extractor.render(0.0652F);
 		}
 		GL11.glPopMatrix();
 	}

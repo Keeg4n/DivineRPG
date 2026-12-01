@@ -35,11 +35,14 @@ public abstract class EntityHeatSeekingProjectile extends EntityThrowable {
     public void onUpdate() {
         super.onUpdate();
         if(this.worldObj.isRemote)return;
-        List<EntityLivingBase> mobs = this.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(50, 50, 50));
         boolean findNewTarget = this.target == null || (this.target != null && this.target.isDead);
-        for(EntityLivingBase e : mobs) {
-            if(e != this.getThrower() && (!this.onlyPlayers || (this.onlyPlayers && e instanceof EntityPlayer))) {
-                if(findNewTarget && (target == null || (target != null && this.getDistanceToEntity(e) < this.getDistanceToEntity(target)))) target = e;
+        // a live target is kept, the loop then chose nothing: the mobs in 101 blocks around are looked up only when a new one is needed
+        if(findNewTarget) {
+            List<EntityLivingBase> mobs = this.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(50, 50, 50));
+            for(EntityLivingBase e : mobs) {
+                if(e != this.getThrower() && (!this.onlyPlayers || (this.onlyPlayers && e instanceof EntityPlayer))) {
+                    if(findNewTarget && (target == null || (target != null && this.getDistanceToEntity(e) < this.getDistanceToEntity(target)))) target = e;
+                }
             }
         }
         
