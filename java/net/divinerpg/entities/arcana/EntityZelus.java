@@ -11,6 +11,8 @@ import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.arcana.PetTraining;
+
 public class EntityZelus extends EntityDivineRPGVillager {
 
 	public EntityZelus(World var1) {
@@ -61,5 +63,12 @@ public class EntityZelus extends EntityDivineRPGVillager {
 			var1.addChatMessage(Util.getChatComponent("Zelus: I've always wondered, does Leorna like plants because she almost is one?"));
 			break;
 		}
+	}
+
+	/** Sneak + right click: training an Arcana pet instead of trading (DivineRPG Extended). */
+	@Override
+	public boolean talk(EntityPlayer p) {
+		if(!this.worldObj.isRemote) PetTraining.train(p, true);
+		return true;
 	}
 }

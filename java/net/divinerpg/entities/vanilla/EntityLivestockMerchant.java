@@ -20,6 +20,8 @@ import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.arcana.PetTraining;
+
 public class EntityLivestockMerchant extends EntityDivineRPGVillager {
     
     public EntityLivestockMerchant(World var1) {
@@ -86,5 +88,12 @@ public class EntityLivestockMerchant extends EntityDivineRPGVillager {
 	@Override
 	public String mobName() {
 		return "Livestock Merchant";
+	}
+
+	/** Sneak + right click: training an overworld pet instead of trading (DivineRPG Extended). */
+	@Override
+	public boolean talk(EntityPlayer p) {
+		if(!this.worldObj.isRemote) PetTraining.train(p, false);
+		return true;
 	}
 }

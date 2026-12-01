@@ -79,6 +79,11 @@ public class EntityMoonWolf extends EntityDivineRPGTameable {
     public void readEntityFromNBT(NBTTagCompound compound) {
         super.readEntityFromNBT(compound);
         this.setAngry(compound.getBoolean("Angry"));
+        if (this.isTamed() && this.getEntityAttribute(SharedMonsterAttributes.maxHealth).getBaseValue() < net.divinerpg.entities.base.EntityStats.moonWolfHealth) {
+            // tamed with 20 health before DivineRPG Extended: the wild health back, healed up
+            this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(net.divinerpg.entities.base.EntityStats.moonWolfHealth);
+            this.setHealth(this.getMaxHealth());
+        }
     }
 
     @Override
@@ -275,8 +280,9 @@ public class EntityMoonWolf extends EntityDivineRPGTameable {
                     this.setPathToEntity((PathEntity)null);
                     this.setAttackTarget((EntityLivingBase)null);
                     this.aiSit.setSitting(true);
-                    this.setHealth(20.0F);
-                    this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(20);
+                    // a tamed moon wolf keeps its wild health (DivineRPG Extended; Divine cut it to 20)
+                    this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(net.divinerpg.entities.base.EntityStats.moonWolfHealth);
+                    this.setHealth(this.getMaxHealth());
                     this.func_152115_b(player.getUniqueID().toString());
                     this.playTameEffect(true);
                     this.worldObj.setEntityState(this, (byte)7);

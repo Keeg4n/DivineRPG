@@ -23,6 +23,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.arcana.PetTraining;
+
 public abstract class EntityDivineRPGTameable extends EntityTameable {
     
 	public EntityDivineRPGTameable(World w) {
@@ -94,4 +96,11 @@ public abstract class EntityDivineRPGTameable extends EntityTameable {
 	
 	
 	public boolean isAngry() {return false;}
+
+	/** Trained pets' skills (DivineRPG Extended). */
+	@Override
+	public void onLivingUpdate() {
+		if (!this.worldObj.isRemote) PetTraining.petTurn(this);
+		super.onLivingUpdate();
+	}
 }

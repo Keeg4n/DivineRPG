@@ -18,6 +18,8 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
+import com.divinerpgextended.world.twilight.SkythernWinds;
+
 /**
  * Full set bonuses on jump and on mining twilight ores. The worn pieces are read into local variables of each handler (they used to be
  * shared fields that the client and server threads and the attacker and victim handlers overwrote for each other). Set bonuses on
@@ -61,7 +63,8 @@ public class EventArmorFullSet {
             }
 
             //Skythern
-            if (boots == TwilightItemsArmor.skythernBoots && body == TwilightItemsArmor.skythernChestplate && legs == TwilightItemsArmor.skythernLeggings && helmet == TwilightItemsArmor.skythernHelmet) {
+            if (boots == TwilightItemsArmor.skythernBoots && body == TwilightItemsArmor.skythernChestplate && legs == TwilightItemsArmor.skythernLeggings && helmet == TwilightItemsArmor.skythernHelmet
+                && !SkythernWinds.wearsSet(player)) { // DivineRPG Extended: the set gives weak gravity instead
                 player.addVelocity(0, 0.5D, 0);
             }
             
