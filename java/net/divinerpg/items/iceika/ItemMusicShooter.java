@@ -18,6 +18,8 @@ import net.minecraft.world.World;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
+import com.divinerpgextended.boss.NetherArsenal;
+
 public class ItemMusicShooter extends ItemMod {
 	
 	public ItemMusicShooter(String name) {
@@ -30,6 +32,7 @@ public class ItemMusicShooter extends ItemMod {
 	@Override
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
 		if(!world.isRemote) {
+			if (!NetherArsenal.musicReady(player)) return stack; // no more than once per 8 ticks (DivineRPG Extended)
 			if (this == IceikaItems.soundOfCarols) {
 				world.spawnEntityInWorld(new EntityCarol(world, player));
 				world.playSoundAtEntity(player, Sounds.soundOfCarols.getPrefixedName(), 1, 1);

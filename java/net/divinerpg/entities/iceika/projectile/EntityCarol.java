@@ -3,8 +3,6 @@ package net.divinerpg.entities.iceika.projectile;
 import java.util.Random;
 
 import cpw.mods.fml.client.FMLClientHandler;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import net.divinerpg.entities.fx.EntitySkythernPortalFX;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
@@ -16,6 +14,8 @@ import net.minecraft.tileentity.TileEntityNote;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
+
+import com.divinerpgextended.boss.NetherArsenal;
 
 public class EntityCarol extends EntityThrowable {
 	Random r = new Random();
@@ -33,10 +33,10 @@ public class EntityCarol extends EntityThrowable {
         super(var1, var2, var4, var6);
     }
     
-    @SideOnly(Side.CLIENT)
     @Override
     public void onUpdate()  {
         super.onUpdate();
+        if (!this.worldObj.isRemote) NetherArsenal.bounce(this.worldObj, this); // notes bounce off walls (DivineRPG Extended)
         if (color >= 24) {
         	color = 0;
         }
@@ -55,5 +55,11 @@ public class EntityCarol extends EntityThrowable {
         if (!this.worldObj.isRemote) {
             this.setDead();
         }
+    }
+
+    /** Notes fly without falling (DivineRPG Extended). */
+    @Override
+    protected float getGravityVelocity() {
+        return 0;
     }
 }

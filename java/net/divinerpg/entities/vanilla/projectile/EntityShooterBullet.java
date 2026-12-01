@@ -92,4 +92,8 @@ public class EntityShooterBullet extends EntityThrowable {
     public String getTextureName() {
     	return this.dataWatcher.getWatchableObjectString(17);
     }
+
+    public float getDamage() {
+        return this.damage;
+    }
 }
