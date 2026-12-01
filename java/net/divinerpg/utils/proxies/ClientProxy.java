@@ -36,9 +36,7 @@ import net.divinerpg.utils.LogHelper;
 import net.divinerpg.utils.Util;
 import net.divinerpg.utils.events.ArcanaHelper;
 import net.divinerpg.utils.events.ClientTicker;
-import net.divinerpg.utils.events.DevHatEvent;
 import net.divinerpg.utils.events.EventExtraArmor;
-import net.divinerpg.utils.events.EventOverlay;
 import net.divinerpg.utils.items.ArcanaItems;
 import net.divinerpg.utils.items.VanillaItemsWeapons;
 import net.minecraft.client.Minecraft;
@@ -58,7 +56,6 @@ public class ClientProxy extends CommonProxy {
     public void preInitClient(FMLPreInitializationEvent event) {
         Util.postFMLEvent(new ArcanaRenderer());
         Util.postFMLEvent(new ClientTicker());
-        Util.postForgeEvent(new EventOverlay());
         Util.postForgeEvent(new EventExtraArmor());
                 
         ItemProjectileShooter.gunList.remove(VanillaItemsWeapons.scythe);
@@ -97,7 +94,6 @@ public class ClientProxy extends CommonProxy {
         VetheaEntityRenderer.init();
         ArcanaEntityRenderer.init();
         Util.postFMLEvent(new BossTickHandler());
-        Util.postForgeEvent(new DevHatEvent());
     }
     
     @Override

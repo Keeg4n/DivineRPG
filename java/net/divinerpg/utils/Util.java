@@ -44,7 +44,6 @@ import net.minecraftforge.fluids.FluidRegistry;
 
 public class Util {
 	
-	private static final String[] devs = { "RadioactiveStud", "Eternaldoom1", "BossLetsPlays", "Xolova", "sheenrox82", "The_SlayerMC", "insanity414all", "deathman12e3", "Fire_Sight", "krwminer" };
 
     public static int      mobID                  = 500, projectileID = 0, entityListID = 2500;
 
@@ -218,13 +217,6 @@ public class Util {
     }
     
     //TODO: USE UUIDs!!!!!!!!!!!!!!!!!!!
-    public static boolean isDeveloperName(String name) {
-		for(int i = 0; i < devs.length; i++){
-			if(name.equalsIgnoreCase(devs[i]))return true;
-		}
-		return false;
-	}
-    
     public static DamageSource causeArcanaDamage(Entity projectile, Entity shooter) {
         return new EntityDamageSourceIndirect("arrow", projectile, shooter).setMagicDamage();
     }

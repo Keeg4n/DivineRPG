@@ -1,13 +1,10 @@
 package net.divinerpg.client.render.gui;
 
-import java.io.IOException;
-import java.net.SocketException;
 
 import net.divinerpg.libs.Reference;
 import net.divinerpg.utils.Util;
 import net.divinerpg.utils.config.ConfigurationHelper;
 import net.divinerpg.utils.events.EventArmorTick;
-import net.divinerpg.utils.events.UpdateChecker;
 import net.divinerpg.utils.items.TwilightItemsArmor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
@@ -19,41 +16,8 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 public class GUIOverlay {
-    private String           text    = "";
-    private String           text2   = "";
     public static int        guiTick = 600;
-    private boolean          seen    = false;
     private ScaledResolution res;
-
-    public void drawOverlay() {
-        res = new ScaledResolution(Minecraft.getMinecraft(), Minecraft.getMinecraft().displayWidth, Minecraft.getMinecraft().displayHeight);
-        text = Reference.MOD_NAME + " " + Util.GREEN + Reference.MOD_VERSION;
-
-        if (!seen && ConfigurationHelper.updateChecker) {
-            try {
-                if (!UpdateChecker.isOnline()) {
-                    text2 = Util.DARK_PURPLE + "Offline";
-                } else if (UpdateChecker.isUpdateAvailable()) {
-                    text2 = Util.DARK_BLUE + "DivineRPG: " + Util.DARK_RED + "Update Available (" + UpdateChecker.getCurrentVersion() + ")";
-                } else {
-                    text2 = "";
-                }
-            } catch (SocketException e) {
-                e.printStackTrace();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            seen = true;
-        }
-
-        GL11.glDisable(GL11.GL_BLEND);
-
-        if (Minecraft.getMinecraft().gameSettings.showDebugInfo) {
-            Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(EnumChatFormatting.DARK_BLUE + text, 2, res.getScaledHeight() - 10, 4210752);
-        } else if (!Minecraft.getMinecraft().gameSettings.showDebugInfo && guiTick > 0) {
-            Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(text2, 2, 2, 4210752);
-        }
-    }
 
     private static final ResourceLocation r = new ResourceLocation(Reference.PREFIX + "textures/gui/armorBar.png");;
 
