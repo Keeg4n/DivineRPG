@@ -10,11 +10,13 @@ import net.minecraft.client.gui.GuiIngame;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.util.ResourceLocation;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent.Phase;
 import cpw.mods.fml.common.gameevent.TickEvent.RenderTickEvent;
 
 public class ArcanaRenderer {
 	
 	Minecraft mc = Minecraft.getMinecraft();
+	private static final ResourceLocation BAR = new ResourceLocation(Reference.MOD_ID, "textures/gui/arcanaBar.png");
 	
 	public static float value;
 	public static boolean regen;
@@ -48,19 +50,18 @@ public class ArcanaRenderer {
 	
 	@SubscribeEvent
 	public void onRender(RenderTickEvent event){
-		onTickRender();
+		if(event.phase == Phase.END) onTickRender(); // once a frame: at START it was drawn under the world, which paints over it
 	}
 
 	private void onTickRender() {
-		ConfigurationHelper cfg = new ConfigurationHelper();
 		if(mc.currentScreen == null) {
 			GuiIngame gig = mc.ingameGUI;
 			ScaledResolution scaledresolution = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
 			int i = scaledresolution.getScaledWidth();
 			int k = scaledresolution.getScaledHeight();
-			this.mc.getTextureManager().bindTexture(new ResourceLocation(Reference.MOD_ID, "textures/gui/arcanaBar.png"));
-			int y = k - cfg.arcanaY;
-			int x = i - cfg.arcanaX;
+			this.mc.getTextureManager().bindTexture(BAR);
+			int y = k - ConfigurationHelper.arcanaY;
+			int x = i - ConfigurationHelper.arcanaX;
 			gig.drawTexturedModalRect(x, y, 0, 0, 100, 9);
 			gig.drawTexturedModalRect(x, y, 0, 9, (int)(12.5 * (value / ArcanaReserve.clientScale())), 18);  
 		}
