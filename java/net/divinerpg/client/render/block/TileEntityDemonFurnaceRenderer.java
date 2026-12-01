@@ -13,6 +13,8 @@ import org.lwjgl.opengl.GL11;
 
 public class TileEntityDemonFurnaceRenderer extends TileEntitySpecialRenderer {
 	private static ModelDemonFurnace model = new ModelDemonFurnace();
+	private static final ResourceLocation OFF = new ResourceLocation(Reference.PREFIX + "textures/model/demonFurnace.png"),
+		ON = new ResourceLocation(Reference.PREFIX + "textures/model/demonFurnace_on.png");
 	@Override
 	public void renderTileEntityAt(TileEntity entity, double x, double y, double z, float ticks) {
 		String tex = "demonFurnace";
@@ -23,7 +25,7 @@ public class TileEntityDemonFurnaceRenderer extends TileEntitySpecialRenderer {
 			tex = "demonFurnace_on";
 			rotation = rotation - 8;
 		}
-		Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation(Reference.PREFIX + "textures/model/" + tex + ".png"));
+		Minecraft.getMinecraft().getTextureManager().bindTexture(tex.equals("demonFurnace") ? OFF : ON);
         GL11.glPushMatrix();
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glTranslatef((float)x + 0.5F, (float)y + 0.5F, (float)z + 0.5F);
