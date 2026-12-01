@@ -48,7 +48,7 @@ public class GuiHandler implements IGuiHandler{
 
 	@Override
 	public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-		TileEntity entity = world.getTileEntity(x, y, z);
+		TileEntity entity = merchantGui(ID) ? null : world.getTileEntity(x, y, z);
 		if(ID == infusionTable)
 			return new ContainerInfusionTable(player.inventory, (TileEntityInfusionTable)entity);
 		if(ID == merchant || ID == tinker || ID == zelus || ID == hunger || ID == jackOMan || ID == vatticus || ID == leorna || ID == datticon || ID == captainMerik || ID == warGeneral || ID == livestockMerchant)
@@ -68,7 +68,7 @@ public class GuiHandler implements IGuiHandler{
 
 	@Override
 	public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-		TileEntity entity = world.getTileEntity(x, y, z);
+		TileEntity entity = merchantGui(ID) ? null : world.getTileEntity(x, y, z);
 		if(ID == infusionTable)
 			return new GuiInfusionTable(new ContainerInfusionTable(player.inventory, (TileEntityInfusionTable)entity));
 		if(ID == coalstone)
@@ -114,6 +114,12 @@ public class GuiHandler implements IGuiHandler{
 		if(ID == livestockMerchant)
 			return new GuiLivestockMerchant(new ContainerDivineMerchant(player.inventory, (IMerchant)getEntityByID(x, world), world), (IMerchant)getEntityByID(x, world));
 		return null;
+	}
+
+	/** A merchant's window: x is the merchant's entity id, not a block (DivineRPG Extended: reading a tile there loaded far chunks). */
+	private static boolean merchantGui(int ID) {
+		return ID == merchant || ID == tinker || ID == zelus || ID == hunger || ID == jackOMan || ID == vatticus || ID == leorna || ID == datticon
+			|| ID == captainMerik || ID == warGeneral || ID == livestockMerchant;
 	}
 
 	private Entity getEntityByID(int entityID, World world) {
