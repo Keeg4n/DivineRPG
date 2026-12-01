@@ -168,6 +168,7 @@ public class TileEntityModFurnace extends TileEntity implements ISidedInventory 
     }
 
     public void updateEntity() {
+        com.divinerpgextended.arcana.FurnaceRoles.ticked(this); // add-on: furnace roles and modules look at it at the end of the world tick
         boolean flag = this.furnaceBurnTime > 0;
         boolean isDirty = false;
 
