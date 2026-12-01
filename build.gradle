@@ -30,8 +30,6 @@ archivesBaseName = project.archives_base_name
 minecraft {
     version = project.minecraft_version + "-" + project.forge_version
     runDir = "run"
-    // the 1.4.1.5 sources use MCP snapshot names (getMaxDurability, getMetadata), not the stable ones
-    mappings = "snapshot_20140925"
 }
 
 // the upstream 1.7.10 tree keeps sources in java/ and resources/

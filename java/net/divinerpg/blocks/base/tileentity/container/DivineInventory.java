@@ -160,9 +160,9 @@ public class DivineInventory extends InventoryMerchant implements IInventory
         return this.theMerchant.getCustomer() == par1EntityPlayer;
     }
 
-    public void openChest() {}
+    public void openInventory() {}
 
-    public void closeChest() {}
+    public void closeInventory() {}
 
     /**
      * Called when an the contents of an Inventory change, usually

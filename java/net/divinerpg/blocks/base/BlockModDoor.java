@@ -79,7 +79,7 @@ public class BlockModDoor extends BlockMod {
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void registerIcons(IIconRegister icon) {
+    public void registerBlockIcons(IIconRegister icon) {
         this.topIcon = new IIcon[2];
         this.bottomIcon = new IIcon[2];
         this.topIcon[0] = icon.registerIcon(textureName + "_top");
@@ -92,7 +92,7 @@ public class BlockModDoor extends BlockMod {
         return false;
     }
 
-    public boolean getBlocksMovement(IBlockAccess blockAccess, int x, int y, int z) {
+    public boolean doorOpen(IBlockAccess blockAccess, int x, int y, int z) {
         int l = this.getBlockMetadata(blockAccess, x, y, z);
         return (l & 4) != 0;
     }
