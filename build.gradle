@@ -1,0 +1,62 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            name = "forge"
+            url = "https://maven.minecraftforge.net/"
+        }
+    }
+    dependencies {
+        classpath ('com.anatawa12.forge:ForgeGradle:1.2-1.1.+') {
+            changing = true
+        }
+    }
+}
+
+plugins {
+    id 'java-library'
+}
+
+apply plugin: 'forge'
+
+// Forge 1.7.10 runs on Java 8
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+
+version = project.version
+group = project.group
+archivesBaseName = project.archives_base_name
+
+minecraft {
+    version = project.minecraft_version + "-" + project.forge_version
+    runDir = "run"
+    // the 1.4.1.5 sources use MCP snapshot names (getMaxDurability, getMetadata), not the stable ones
+    mappings = "snapshot_20140925"
+}
+
+// the upstream 1.7.10 tree keeps sources in java/ and resources/
+sourceSets {
+    main {
+        java { srcDirs = ['java'] }
+        resources { srcDirs = ['resources'] }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+processResources {
+    inputs.property "mcversion", project.minecraft.version
+    filesMatching('mcmod.info') {
+        expand 'mcversion': project.minecraft.version
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = "UTF-8"
+}

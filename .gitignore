@@ -16,3 +16,18 @@ hs_err_pid*
 
 #tools
 *.bat
+
+# Gradle build
+.gradle/
+build/
+run/
+out/
+eclipse/
+.idea/
+*.iml
+
+# Gradle
+.gradle/
+build/
+run/
+!gradle/wrapper/gradle-wrapper.jar
