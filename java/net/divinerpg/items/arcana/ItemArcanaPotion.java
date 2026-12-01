@@ -2,7 +2,6 @@ package net.divinerpg.items.arcana;
 
 import java.util.List;
 
-import net.divinerpg.client.ArcanaRenderer;
 import net.divinerpg.items.base.ItemMod;
 import net.divinerpg.libs.DivineRPGAchievements;
 import net.divinerpg.libs.Reference;

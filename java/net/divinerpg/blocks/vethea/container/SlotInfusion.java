@@ -1,11 +1,9 @@
 package net.divinerpg.blocks.vethea.container;
 
 import com.divinerpgextended.vethea.Infusion;
-import net.divinerpg.utils.recipes.RecipesInfusionTable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.SlotFurnace;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class SlotInfusion extends SlotFurnace {
