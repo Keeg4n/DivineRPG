@@ -1,6 +1,7 @@
 package net.divinerpg.client;
 
 import com.divinerpgextended.magic.ArcanaReserve;
+import net.divinerpg.DivineRPG;
 import net.divinerpg.libs.Reference;
 import net.divinerpg.utils.config.ConfigurationHelper;
 import net.divinerpg.utils.events.ArcanaHelper;
@@ -17,6 +18,33 @@ public class ArcanaRenderer {
 	
 	public static float value;
 	public static boolean regen;
+	/** The last bar from the server: it comes only when it changes, and every client tick starts from it (repeatLast). */
+	private static float last;
+	private static boolean hasLast;
+
+	/** A bar from the server (MessageArcanaBar). */
+	public static void receive(float barValue, boolean shouldRegen) {
+		last = barValue;
+		hasLast = true;
+		value = barValue;
+		regen = shouldRegen;
+		DivineRPG.proxy.updateClientArcana(barValue);
+	}
+
+	/**
+	 * Start of a client tick (ClientTicker), before the packets: the last bar from the server, as if it had come again. The server
+	 * sent it every tick, and the client's own +1 a tick (ClientTicker) and its copy of the arcana (ArcanaHelper) started from it.
+	 */
+	public static void repeatLast() {
+		Minecraft mc = Minecraft.getMinecraft();
+		if(mc.thePlayer == null) {
+			hasLast = false;
+			return;
+		}
+		if(!hasLast || mc.isGamePaused()) return; // paused single player: no server ticks, nothing came
+		value = last;
+		DivineRPG.proxy.updateClientArcana(last);
+	}
 	
 	@SubscribeEvent
 	public void onRender(RenderTickEvent event){

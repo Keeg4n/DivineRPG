@@ -17,6 +17,9 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 	public static final String NAME = "Arcana";
     private float barValue;
     public int regenDelay;
+	/** The bar last sent to the client (NaN - nothing yet): it is sent again only when it changes, see sync. */
+	private float sentValue = Float.NaN;
+	private boolean sentRegen;
 	
 	public ArcanaHelper(EntityPlayer player) {
 		this.player = player;
@@ -50,9 +53,9 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 	public void updateAllBars() {
 		float max = ArcanaReserve.max(player); // DivineRPG Extended: 200 + Vatticus tasks + Korma set
 		if(barValue != max){
-			regen(1);
+			tickRegen(1);
 		} else {
-			regen(0);
+			tickRegen(0);
 		}
 		if(barValue >= max){
 			barValue = max;
@@ -72,12 +75,17 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 	}
 
 	public void regen(float amount) {
+		tickRegen(amount);
+		sync();
+	}
+
+	/** regen without sending the bar: within the player's tick, where updateAllBars sends it once at the end. */
+	void tickRegen(float amount) {
 		if(regenDelay == 0) {
 			barValue += amount;
 		} else {
 			regenDelay--;
 		}
-		sync();
 	}
 	
 	/**
@@ -120,9 +128,18 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 		return player;
 	}
 
-	/** Sends the bar to the player's client; a player without a connection (a training dummy copy) gets nothing. */
+	/**
+	 * Sends the bar to the player's client if it differs from the one sent last (it went on every change and twice a tick even when
+	 * nothing changed; the client starts every tick from the last bar it got, ArcanaRenderer.repeatLast); a player without a
+	 * connection (a training dummy copy) gets nothing.
+	 */
 	private void sync() {
-		if(player instanceof EntityPlayerMP && ((EntityPlayerMP)player).playerNetServerHandler != null)
-			DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		if(player instanceof EntityPlayerMP && ((EntityPlayerMP)player).playerNetServerHandler != null) {
+			boolean regen = regenDelay == 0;
+			if(barValue == sentValue && regen == sentRegen) return;
+			sentValue = barValue;
+			sentRegen = regen;
+			DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regen), (EntityPlayerMP)player);
+		}
 	}
 }
