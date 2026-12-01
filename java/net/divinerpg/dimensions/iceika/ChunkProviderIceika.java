@@ -396,7 +396,7 @@ public class ChunkProviderIceika implements IChunkProvider {
 			x = var4 + this.rand.nextInt(16);
 			z = var5 + this.rand.nextInt(16);
 			y = rand.nextInt(50);
-			(dungeons.get(rand.nextInt(dungeons.size()))).generate(this.worldObj, this.rand, x, y, z);
+			decorate(dungeons.get(rand.nextInt(dungeons.size())), x, y, z);
 		}
 		
 		for(i = 0; i < 2; i++) {
@@ -412,7 +412,7 @@ public class ChunkProviderIceika implements IChunkProvider {
 			}
 			if(foundGround) {
 				if (rand.nextInt(4) == 3) { 
-					(lights.get(rand.nextInt(lights.size()))).generate(this.worldObj, this.rand, x, y, z);
+					decorate(lights.get(rand.nextInt(lights.size())), x, y, z);
 				}
 			}
 		}
@@ -430,7 +430,7 @@ public class ChunkProviderIceika implements IChunkProvider {
 			}
 			if(foundGround) {
 				if (rand.nextInt(4) == 3) { 
-					(village.get(rand.nextInt(village.size()))).generate(this.worldObj, this.rand, x, y, z);
+					decorate(village.get(rand.nextInt(village.size())), x, y, z);
 				}
 			}
 		}
@@ -446,21 +446,21 @@ public class ChunkProviderIceika implements IChunkProvider {
 					break;
 				}
 			}
-			if(foundGround) (rareHouses.get(rand.nextInt(rareHouses.size()))).generate(this.worldObj, this.rand, x, y, z);
+			if(foundGround) decorate(rareHouses.get(rand.nextInt(rareHouses.size())), x, y, z);
 		}
 
 		if(rand.nextInt(4) == 0) {
 			var12 = var4 + this.rand.nextInt(16) + 8;
 			var13 = this.rand.nextInt(128);
 			var14 = var5 + this.rand.nextInt(16) + 8;
-			(new WorldGenLakes(Blocks.ice)).generate(this.worldObj, this.rand, var12, var13, var14);
+			decorate(new WorldGenLakes(Blocks.ice), var12, var13, var14);
 		}
 		
 		for(i = 0; i < 5; i++) {
 			x = var4 + this.rand.nextInt(16);
 			z = var5 + this.rand.nextInt(16);
 			y = this.worldObj.getHeightValue(x, z);
-			(new WorldGenGiantTree(false)).generate(this.worldObj, this.rand, x, y, z);
+			decorate(new WorldGenGiantTree(false), x, y, z);
 		}
 	}
 
@@ -505,4 +505,9 @@ public class ChunkProviderIceika implements IChunkProvider {
 
 	@Override
 	public void recreateStructures(int par1, int par2) { }
+
+	/** A population generator, kept out of the Frozen Throne arena of DivineRPG Extended (dungeons, lakes and trees would cut into its dome). */
+	private boolean decorate(net.minecraft.world.gen.feature.WorldGenerator gen, int x, int y, int z) {
+		return com.divinerpgextended.world.WorldGenThrone.generateOutside(gen, this.worldObj, this.rand, x, y, z);
+	}
 }
