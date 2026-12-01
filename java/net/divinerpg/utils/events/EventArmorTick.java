@@ -4,6 +4,7 @@ import java.util.List;
 
 import net.divinerpg.libs.DivineRPGAchievements;
 import net.divinerpg.utils.FlyingHelper;
+import net.divinerpg.utils.Util;
 import net.divinerpg.utils.config.ConfigurationHelper;
 import net.divinerpg.utils.items.ArcanaItems;
 import net.divinerpg.utils.items.IceikaItems;
@@ -17,7 +18,6 @@ import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.PlayerTickEvent;
 
@@ -108,7 +108,7 @@ public class EventArmorTick {
 
         //Mortum
         if (boots == TwilightItemsArmor.mortumBoots && body == TwilightItemsArmor.mortumChestplate && legs == TwilightItemsArmor.mortumLeggings && helmet == TwilightItemsArmor.mortumHelmet) {
-            evt.player.addPotionEffect(new PotionEffect(Potion.nightVision.id, 210, 10, true));
+            Util.refreshAmbientEffect(evt.player, Potion.nightVision.id, 210, 10);
         }
 
         //Skythern
@@ -120,7 +120,7 @@ public class EventArmorTick {
         if ((boots == VanillaItemsArmor.netheriteBoots && legs == VanillaItemsArmor.netheriteLegs && body == VanillaItemsArmor.netheriteBody && helmet == VanillaItemsArmor.netheriteHelmet)
                 || (boots == VanillaItemsArmor.infernoBoots && legs == VanillaItemsArmor.infernoLegs && body == VanillaItemsArmor.infernoBody && helmet == VanillaItemsArmor.infernoHelmet)
                 || (boots == VanillaItemsArmor.bedrockBoots && legs == VanillaItemsArmor.bedrockLegs && body == VanillaItemsArmor.bedrockBody && helmet == VanillaItemsArmor.bedrockHelmet)) {
-            evt.player.addPotionEffect(new PotionEffect(Potion.fireResistance.id, 40, 0, true));
+            Util.refreshAmbientEffect(evt.player, Potion.fireResistance.id, 40, 0);
         }
 
         //Aquastrive
@@ -160,13 +160,13 @@ public class EventArmorTick {
         if (boots == VanillaItemsArmor.frozenBoots && body == VanillaItemsArmor.frozenBody && legs == VanillaItemsArmor.frozenLegs && helmet == VanillaItemsArmor.frozenHelmet && !evt.player.worldObj.isRemote && Ticker.tick % 10 == 0) {
             List<Entity> entities = evt.player.worldObj.getEntitiesWithinAABB(EntityMob.class, evt.player.boundingBox.expand(6, 6, 6));
             for(Entity e : entities) {
-            	((EntityMob)e).addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 40, 1, true));
+            	Util.refreshAmbientEffect((EntityMob)e, Potion.moveSlowdown.id, 40, 1);
             }
         }
 
         //Terran
         if (boots == VanillaItemsArmor.terranBoots && body == VanillaItemsArmor.terranBody && legs == VanillaItemsArmor.terranLegs && helmet == VanillaItemsArmor.terranHelmet) {
-            evt.player.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 20, 2, true));
+            Util.refreshAmbientEffect(evt.player, Potion.digSpeed.id, 20, 2);
         }
 
         //Skeleman
@@ -214,7 +214,7 @@ public class EventArmorTick {
         	evt.player.fallDistance = -0.5F;
         }
         
-        if(com.divinerpgextended.accessory.Accessories.wearsItem(evt.player, VetheaItems.minersAmulet)) evt.player.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 1, 2, true));
+        if(com.divinerpgextended.accessory.Accessories.wearsItem(evt.player, VetheaItems.minersAmulet)) Util.refreshAmbientEffect(evt.player, Potion.digSpeed.id, 1, 2);
     }
 
 }

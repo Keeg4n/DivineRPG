@@ -17,12 +17,15 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityList.EntityEggInfo;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.Item.ToolMaterial;
 import net.minecraft.item.ItemArmor.ArmorMaterial;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
@@ -236,6 +239,20 @@ public class Util {
         String[] spawnChunkMapNames = new String[] { "spawnChunkMap", "spawnChunkMap", "spawnChunkMap" };
         HashMap<Integer, ChunkCoordinates> map = (HashMap<Integer, ChunkCoordinates>)ObfuscationReflectionHelper.getPrivateValue(EntityPlayer.class, player, spawnChunkMapNames);
         return map;
+    }
+    
+    /**
+     * addPotionEffect(new PotionEffect(id, duration, amplifier, true)) for an effect that is applied again every tick (armor sets, auras).
+     * When the entity already has it stronger, or as strong and (for a mob) at least as long, addPotionEffect would only extend it in
+     * place (combine) or leave it as it is, and then send it to the player's client again and re-apply its unchanged attribute modifiers
+     * (a packet a tick for a player); here it is only extended. Mobs of other mods may override addPotionEffect, so for mobs only the
+     * calls that change nothing are skipped.
+     */
+    public static void refreshAmbientEffect(EntityLivingBase e, int id, int duration, int amplifier) {
+        PotionEffect p = new PotionEffect(id, duration, amplifier, true), cur = e.getActivePotionEffect(Potion.potionTypes[id]);
+        if (cur != null && e.isPotionApplicable(p) && (cur.getAmplifier() > amplifier
+                || cur.getAmplifier() == amplifier && (e instanceof EntityPlayer || cur.getDuration() >= duration))) cur.combine(p);
+        else e.addPotionEffect(p);
     }
     
     public static Entity findEntityByUUID(String uuid, World world) {
