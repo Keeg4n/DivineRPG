@@ -12,7 +12,11 @@ import net.minecraft.pathfinding.PathNavigate;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.DamageSource;
+import net.minecraft.world.WorldServer;
 import net.minecraft.world.World;
+
+import com.divinerpgextended.magic.ArcanePhases;
 
 public class EntityParasecta extends EntityDivineRPGBoss {
 	
@@ -74,6 +78,8 @@ public class EntityParasecta extends EntityDivineRPGBoss {
 
     @Override
     public void onUpdate() {
+        if (!this.worldObj.isRemote && this.ticksExisted % 5 == 0 && ArcanePhases.shelled(this)) // her chitin cocoon is visible
+            ((WorldServer) this.worldObj).func_147487_a("blockcrack_49_0", this.posX, this.posY + this.height * 0.5, this.posZ, 6, this.width * 0.5, this.height * 0.4, this.width * 0.5, 0.02);
         super.onUpdate();
         this.motionY *= 0.6000000238418579D;
     }
@@ -130,4 +136,11 @@ public class EntityParasecta extends EntityDivineRPGBoss {
 	public IChatComponent chat() {
 		return null;
 	}
+
+    /** Arcana bosses are hurt only by arcane damage and explosions (DivineRPG Extended). */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (!this.worldObj.isRemote && ArcanePhases.blocksRegularHit(this, source)) return false;
+        return super.attackEntityFrom(source, amount);
+    }
 }

@@ -7,7 +7,10 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
+
+import com.divinerpgextended.magic.ArcanePhases;
 
 public class EntityDramix extends EntityDivineRPGBoss {
 
@@ -73,4 +76,11 @@ public class EntityDramix extends EntityDivineRPGBoss {
 	public IChatComponent chat() {
 		return null;
 	}
+
+    /** Arcana bosses are hurt only by arcane damage and explosions (DivineRPG Extended). */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (!this.worldObj.isRemote && ArcanePhases.blocksRegularHit(this, source)) return false;
+        return super.attackEntityFrom(source, amount);
+    }
 }
