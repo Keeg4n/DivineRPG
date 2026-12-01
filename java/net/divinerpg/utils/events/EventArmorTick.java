@@ -13,15 +13,11 @@ import net.divinerpg.utils.items.VetheaItems;
 import net.divinerpg.utils.material.EnumArmor;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityMob;
-import net.minecraft.entity.player.PlayerCapabilities;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.world.World;
-import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.PlayerTickEvent;
 
@@ -29,20 +25,15 @@ public class EventArmorTick {
 	
 	private float                flyTemp;
 
-    private Item                 boots          = null;
-    private Item                 body           = null;
-    private Item                 legs           = null;
-    private Item                 helmet         = null;
-
     public static final String[] isImmuneToFire = new String[] { "ae", "field_70178_ae", "isImmuneToFire" };
     public static final String[] isJumping      = new String[] { "bc", "field_70703_bu", "isJumping" };
     public static final String[] walkSpeed      = new String[] { "g", "field_75097_g", "walkSpeed" };
 
-    private World                world;
     	
 	@SubscribeEvent
     public void onTickEvent(PlayerTickEvent evt) {
-        world = evt.player.worldObj;
+        // the worn armor is per call: the client and the integrated server call this one handler from two threads at once
+        Item boots, body, legs, helmet;
         ItemStack stackBoots = evt.player.inventory.armorItemInSlot(0);
         ItemStack stackLegs = evt.player.inventory.armorItemInSlot(1);
         ItemStack stackBody = evt.player.inventory.armorItemInSlot(2);
@@ -136,7 +127,7 @@ public class EventArmorTick {
         if (boots == VanillaItemsArmor.aquastriveBoots && body == VanillaItemsArmor.aquastriveBody && legs == VanillaItemsArmor.aquastriveLegs && helmet == VanillaItemsArmor.aquastriveHelmet) {
             float speed = 1.1F;
             boolean isJumping = false;
-            isJumping = (Boolean) ObfuscationReflectionHelper.getPrivateValue(EntityLivingBase.class, evt.player, EventArmorFullSet.isJumping);
+            isJumping = evt.player.isJumping; // public by the access transformer (divinerpgextended_at.cfg), it was read by reflection
 
             if (evt.player.isInWater()) {
                 if (!evt.player.isSneaking() && !isJumping) {
@@ -209,7 +200,7 @@ public class EventArmorTick {
         	speedMultiplier = 2.2f;
         }
         
-        ObfuscationReflectionHelper.setPrivateValue(PlayerCapabilities.class, evt.player.capabilities, 0.1f*speedMultiplier, walkSpeed);
+        evt.player.capabilities.walkSpeed = 0.1f*speedMultiplier; // public by the access transformer, it was set by reflection
         
         if(body == VetheaItems.glisteningBody && legs == VetheaItems.glisteningLegs && boots == VetheaItems.glisteningBoots && helmet == VetheaItems.glisteningHood) {
         	evt.player.fallDistance = -0.5F;
