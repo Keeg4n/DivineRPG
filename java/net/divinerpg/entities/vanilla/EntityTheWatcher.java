@@ -1,5 +1,6 @@
 package net.divinerpg.entities.vanilla;
 
+import com.divinerpgextended.boss.WatcherHunt;
 import net.divinerpg.entities.base.EntityDivineRPGBoss;
 import net.divinerpg.entities.base.EntityDivineRPGFlying;
 import net.divinerpg.entities.base.IDivineRPGBoss;
@@ -65,6 +66,12 @@ public class EntityTheWatcher extends EntityDivineRPGBoss {
 	
 	@Override
 	public void onLivingUpdate() {
+		// in its lair the Watcher flies and shoots by the DivineRPG Extended fight (WatcherHunt), not by the code below
+		if (WatcherHunt.lair(this)) {
+			WatcherHunt.act(this);
+			super.onLivingUpdate();
+			return;
+		}
 		super.onLivingUpdate();
 		this.prevAttackCounter = this.attackCounter;
 		double var1 = this.waypointX - this.posX;
