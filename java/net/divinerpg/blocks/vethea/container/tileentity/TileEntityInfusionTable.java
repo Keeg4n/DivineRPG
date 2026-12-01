@@ -1,6 +1,6 @@
 package net.divinerpg.blocks.vethea.container.tileentity;
 
-import net.divinerpg.utils.recipes.RecipesInfusionTable;
+import com.divinerpgextended.vethea.Infusion;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.Item;
@@ -24,38 +24,17 @@ public class TileEntityInfusionTable extends TileEntity implements IInventory {
         return inventory[i];
 	}
 
+	/** The result is computed by DivineRPG Extended (vethea/Infusion): wings and lunar weapons, more boulders than needed may lie in. */
+	@Override
 	public void updateEntity() {
-		if(inventory[0] != null && inventory[1] != null) {
-			Item item1 = inventory[0].getItem();
-			Item item2 = inventory[1].getItem();
-			int c = inventory[0].stackSize;
-			if(item1 != null && item2 != null) {
-				RecipesInfusionTable x = new RecipesInfusionTable();
-				Item item = x.getOutput(item1, item2, c);
-				if(item != null) inventory[2] = new ItemStack(item);
-				else inventory[2] = null;
-			}
-		} else inventory[2] = null;
+		Infusion.update(inventory);
 		super.updateEntity();
 	}
 	
 	@Override
-    public ItemStack decrStackSize(int i, int j) {
-        if (inventory[i] != null) {
-            if (inventory[i].stackSize <= j) {
-                ItemStack itemstack = inventory[i];
-                inventory[i] = null;
-                return itemstack;
-            }
-            ItemStack itemstack1 = inventory[i].splitStack(j);
-            if (inventory[i].stackSize == 0) {
-            	inventory[i] = null;
-            }
-            return itemstack1;
-        } else {
-            return null;
-        }
-    }
+	public ItemStack decrStackSize(int i, int j) {
+		return Infusion.decr(inventory, i, j);
+	}
 
 	@Override
 	public ItemStack getStackInSlotOnClosing(int var1) {
@@ -63,12 +42,9 @@ public class TileEntityInfusionTable extends TileEntity implements IInventory {
 	}
 
 	@Override
-    public void setInventorySlotContents(int i, ItemStack itemstack) {
-        inventory[i] = itemstack;
-        if (itemstack != null && itemstack.stackSize > getInventoryStackLimit()) {
-            itemstack.stackSize = getInventoryStackLimit();
-        }
-    }
+	public void setInventorySlotContents(int i, ItemStack itemstack) {
+		Infusion.set(this, inventory, i, itemstack);
+	}
 
 	@Override
 	public int getInventoryStackLimit()
@@ -82,9 +58,9 @@ public class TileEntityInfusionTable extends TileEntity implements IInventory {
 	}
 	
     @Override
-    public boolean isItemValidForSlot(int i, ItemStack itemstack) {
-        return true;
-    }
+	public boolean isItemValidForSlot(int i, ItemStack itemstack) {
+		return i != 2; // hoppers and pipes never fill the result slot
+	}
 
 	@Override
 	public String getInventoryName() {
@@ -133,5 +109,12 @@ public class TileEntityInfusionTable extends TileEntity implements IInventory {
 	    }
 
 	    tag.setTag("Items", list);
+	}
+
+	/** An input changed in place (a stack topped up or partly taken): the result follows at once. */
+	@Override
+	public void markDirty() {
+		Infusion.update(inventory);
+		super.markDirty();
 	}
 }

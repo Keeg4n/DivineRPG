@@ -1,5 +1,6 @@
 package net.divinerpg.blocks.vethea.container;
 
+import com.divinerpgextended.vethea.Infusion;
 import net.divinerpg.utils.recipes.RecipesInfusionTable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
@@ -15,20 +16,6 @@ public class SlotInfusion extends SlotFurnace {
 	
 	@Override
 	protected void onCrafting(ItemStack stack) {
-		if(inventory.getStackInSlot(2) == null) {
-			if(inventory.getStackInSlot(0) != null && inventory.getStackInSlot(1) != null) {
-				Item item1 = inventory.getStackInSlot(0).getItem();
-				Item item2 = inventory.getStackInSlot(1).getItem();
-				int c = inventory.getStackInSlot(0).stackSize;
-				if(item1 != null && item2 != null) {
-					RecipesInfusionTable x = new RecipesInfusionTable();
-					Item item = x.getOutput(item1, item2, c);
-					if(item != null) {
-						inventory.decrStackSize(0, c);
-						inventory.decrStackSize(1, 1);
-					}
-				}
-			}
-		}
+		Infusion.take(inventory); // taking the result charges its cost (DivineRPG Extended recipes)
 	}
 }

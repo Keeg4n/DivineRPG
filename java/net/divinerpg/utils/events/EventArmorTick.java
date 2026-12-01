@@ -223,7 +223,7 @@ public class EventArmorTick {
         	evt.player.fallDistance = -0.5F;
         }
         
-        if(evt.player.inventory.hasItem(VetheaItems.minersAmulet)) evt.player.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 1, 2, true));
+        if(com.divinerpgextended.accessory.Accessories.wearsItem(evt.player, VetheaItems.minersAmulet)) evt.player.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 1, 2, true));
     }
 
 }

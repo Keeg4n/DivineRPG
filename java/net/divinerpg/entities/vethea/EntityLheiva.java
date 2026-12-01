@@ -55,8 +55,7 @@ public class EntityLheiva extends VetheaMob {
     public boolean attackEntityFrom(DamageSource source, float par2) {
         Entity var1 = source.getEntity();
         if (var1 != null && var1 instanceof EntityPlayer) {
-            if (((EntityPlayer)var1).inventory.hasItem(VetheaItems.heivaBelt))
-                return super.attackEntityFrom(source, par2);
+            return super.attackEntityFrom(source, par2); // no Heiva Belt needed: what hurts her is decided by Vethea mob weaknesses
         } else if(source == DamageSource.outOfWorld) return super.attackEntityFrom(source, par2);
         return false;
     }
