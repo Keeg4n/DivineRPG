@@ -24,7 +24,7 @@ public class EntityAttractor extends EntityThrowable {
 	protected void onImpact(MovingObjectPosition pos) {
 		if(pos.entityHit != null && this.getThrower() != null) {
 			double xDist = (this.getThrower().posX - pos.entityHit.posX)/5, yDist = (this.getThrower().posY-pos.entityHit.posY)/5, zDist = (this.getThrower().posZ - pos.entityHit.posZ)/5;
-			pos.entityHit.addVelocity(xDist, yDist, zDist);
+			com.divinerpgextended.world.twilight.SeaWeapons.attract(pos.entityHit, xDist, yDist, zDist, this); // players only where PvP is allowed
 		}
 		this.setDead();
 	}
