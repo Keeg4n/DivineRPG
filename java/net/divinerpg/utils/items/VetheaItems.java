@@ -130,7 +130,7 @@ public class VetheaItems {
 	public static Item arksianeClaw = new ItemVetheanClaw(35, "arksianeWrathclaw");
 
 	public static Item eversight = new ItemVetheanEversight("eversight");
-	public static Item everlight = new ItemVetheanSword("everlight", Util.addHammerMaterial(44));
+	public static Item everlight = new ItemVetheanSword("everlight", Util.addHammerMaterial(49)); // 50 in the tooltip, 3 above Karos's Rockmaul: her best weapon
 	public static Item everbright = new ItemVetheanClaw(42, "everbright");
 	public static Item everArrow = new ItemMod("everArrow").setCreativeTab(DivineRPGTabs.vethea);
 	public static Item everfright = new ItemModBow("everfright", -1, 25, 46, everArrow).setSound(Sounds.vetheaBow.getPrefixedName()).setVethean();
