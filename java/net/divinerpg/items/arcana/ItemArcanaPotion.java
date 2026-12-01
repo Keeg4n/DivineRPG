@@ -49,7 +49,7 @@ public class ItemArcanaPotion extends ItemMod {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (ArcanaHelper.getProperties(player).getBarValue() != 200 || ArcanaRenderer.value != 200) player.setItemInUse(stack, this.getMaxItemUseDuration(stack));
+        player.setItemInUse(stack, this.getMaxItemUseDuration(stack)); // drinkable at a full bar too: in DivineRPG Extended it is a timed effect
         return stack;
     }
 

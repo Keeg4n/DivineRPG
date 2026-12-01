@@ -1,5 +1,6 @@
 package net.divinerpg.utils.events;
 
+import com.divinerpgextended.magic.ArcanaReserve;
 import net.divinerpg.DivineRPG;
 import net.divinerpg.network.MessageArcanaBar;
 import net.minecraft.entity.Entity;
@@ -46,13 +47,14 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 	}
 
 	public void updateAllBars() {
-		if(barValue != 200F){
+		float max = ArcanaReserve.max(player); // DivineRPG Extended: 200 + Vatticus tasks + Korma set
+		if(barValue != max){
 			regen(1);
 		} else {
 			regen(0);
 		}
-		if(barValue >= 200F){
-			barValue = 200F;
+		if(barValue >= max){
+			barValue = max;
 		}
 		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
 	}                

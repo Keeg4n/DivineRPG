@@ -1,5 +1,6 @@
 package net.divinerpg.client;
 
+import com.divinerpgextended.magic.ArcanaReserve;
 import net.divinerpg.libs.Reference;
 import net.divinerpg.utils.config.ConfigurationHelper;
 import net.divinerpg.utils.events.ArcanaHelper;
@@ -33,7 +34,7 @@ public class ArcanaRenderer {
 			int y = k - cfg.arcanaY;
 			int x = i - cfg.arcanaX;
 			gig.drawTexturedModalRect(x, y, 0, 0, 100, 9);
-			gig.drawTexturedModalRect(x, y, 0, 9, (int)(12.5 * (value / 25)), 18);  
+			gig.drawTexturedModalRect(x, y, 0, 9, (int)(12.5 * (value / ArcanaReserve.clientScale())), 18);  
 		}
 	}
 

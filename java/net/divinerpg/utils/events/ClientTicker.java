@@ -1,5 +1,6 @@
 package net.divinerpg.utils.events;
 
+import com.divinerpgextended.magic.ArcanaReserve;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
@@ -16,7 +17,7 @@ public class ClientTicker {
         if (evt.phase == Phase.END) {
             tick++;
             if (GUIOverlay.guiTick > 0) GUIOverlay.guiTick--;
-            if (ArcanaRenderer.regen && ArcanaRenderer.value < 200 && Minecraft.getMinecraft().currentScreen == null) ArcanaRenderer.value++;
+            if (ArcanaRenderer.regen && ArcanaRenderer.value < ArcanaReserve.clientMax && Minecraft.getMinecraft().currentScreen == null) ArcanaRenderer.value++;
         }
 
     }
