@@ -32,6 +32,9 @@ import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.village.Village;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.arcana.ArcanaMerchants;
+import com.divinerpgextended.magic.ArcanaPrices;
+
 public abstract class EntityDivineRPGVillager extends EntityVillager {
 
     private int                randomTickDivider;
@@ -103,6 +106,7 @@ public abstract class EntityDivineRPGVillager extends EntityVillager {
 
     @Override
     protected void updateAITick() {
+        ArcanaMerchants.stayOrLeave(this); // a summoned Arcana merchant leaves (DivineRPG Extended)
         if (this.randomTickDivider-- <= 0) {
             this.randomTickDivider = 70 + this.rand.nextInt(50);
             this.villageObj = this.worldObj.villageCollectionObj.findNearestVillage(MathHelper.floor_double(this.posX), MathHelper.floor_double(this.posY), MathHelper.floor_double(this.posZ), 32);
@@ -143,6 +147,9 @@ public abstract class EntityDivineRPGVillager extends EntityVillager {
 
     @Override
     public boolean interact(EntityPlayer var1) {
+        // DivineRPG Extended: an Arcana merchant does not talk to one who is too early; sneaking - a talk instead of trading
+        if (!ArcanaMerchants.receives(this, var1)) return true;
+        if (var1.isSneaking() && talk(var1)) return true;
         if (!this.worldObj.isRemote) {
             extraInteract(var1);
             var1.openGui(DivineRPG.instance, guiID(), this.worldObj, getEntityId(), 0, 0);
@@ -150,6 +157,11 @@ public abstract class EntityDivineRPGVillager extends EntityVillager {
         } else {
             return super.interact(var1);
         }
+    }
+
+    /** Sneak + right click (DivineRPG Extended): true - the merchant talks instead of trading (decided on both sides, talks on the server). */
+    public boolean talk(EntityPlayer p) {
+        return false;
     }
 
     public abstract void extraInteract(EntityPlayer p);
@@ -209,6 +221,7 @@ public abstract class EntityDivineRPGVillager extends EntityVillager {
         if (this.buyingList == null) {
             this.addDefaultEquipmentAndRecipies(75);
         }
+        ArcanaPrices.adjust(this, this.buyingList); // trades never run out, Arcana prices and extra trades (DivineRPG Extended)
         return this.buyingList;
     }
 

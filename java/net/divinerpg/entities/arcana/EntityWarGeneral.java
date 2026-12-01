@@ -12,6 +12,8 @@ import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.arcana.WarGeneral;
+
 public class EntityWarGeneral extends EntityDivineRPGVillager {
 	
 	private static final String[] MESSAGE = {"message.general.weapons", "message.general.1", "message.general.2"};
@@ -54,5 +56,12 @@ public class EntityWarGeneral extends EntityDivineRPGVillager {
 	@Override
 	public String mobName() {
 		return "War General";
+	}
+
+	/** Sneak + right click: statues for the hall of fame, orders and ranks instead of trading (DivineRPG Extended). */
+	@Override
+	public boolean talk(EntityPlayer p) {
+		if(!this.worldObj.isRemote) WarGeneral.talk(p);
+		return true;
 	}
 }

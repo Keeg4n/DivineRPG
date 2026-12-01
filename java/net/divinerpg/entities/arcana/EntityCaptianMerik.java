@@ -10,6 +10,8 @@ import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.arcana.MerikForge;
+
 public class EntityCaptianMerik extends EntityDivineRPGVillager {
 
 	public EntityCaptianMerik(World Util) {
@@ -72,5 +74,11 @@ public class EntityCaptianMerik extends EntityDivineRPGVillager {
 	@Override
 	public String mobName() {
 		return "Captain Merik";
+	}
+
+	/** Sneak + right click: reforging the Divine sword in hand instead of trading (DivineRPG Extended). */
+	@Override
+	public boolean talk(EntityPlayer p) {
+		return MerikForge.talk(p);
 	}
 }

@@ -11,6 +11,8 @@ import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.arcana.Vatticus;
+
 public class EntityVatticus extends EntityDivineRPGVillager {
 	
 	private static final String[] MESSAGE = {"message.vatticus.feel", "message.vatticus.noend", "message.vatticus.strength", "message.vatticus.discover", "message.vatticus.magic"};
@@ -61,5 +63,12 @@ public class EntityVatticus extends EntityDivineRPGVillager {
 	@Override
 	public String mobName() {
 		return "Lord Vatticus";
+	}
+
+	/** Sneak + right click: accessory lore, Arcana tasks and the handbook instead of trading (DivineRPG Extended). */
+	@Override
+	public boolean talk(EntityPlayer p) {
+		if(!this.worldObj.isRemote) Vatticus.talk(p);
+		return true;
 	}
 }

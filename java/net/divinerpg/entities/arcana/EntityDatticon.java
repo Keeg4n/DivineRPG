@@ -11,6 +11,8 @@ import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.arcana.FurnaceRoles;
+
 public class EntityDatticon extends EntityDivineRPGVillager {
 
 	public EntityDatticon(World Util) {
@@ -72,5 +74,12 @@ public class EntityDatticon extends EntityDivineRPGVillager {
 	@Override
 	public String mobName() {
 		return "Datticon";
+	}
+
+	/** Sneak + right click: furnace help instead of trading (DivineRPG Extended). */
+	@Override
+	public boolean talk(EntityPlayer p) {
+		if(!this.worldObj.isRemote) FurnaceRoles.datticonHelp(p);
+		return true;
 	}
 }
