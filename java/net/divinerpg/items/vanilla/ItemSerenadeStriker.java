@@ -12,7 +12,7 @@ import net.divinerpg.utils.blocks.IceikaBlocks;
 import net.divinerpg.utils.items.VanillaItemsOther;
 import net.divinerpg.utils.tabs.DivineRPGTabs;
 import net.minecraft.client.Minecraft;
-import net.divinerpg.entities.base.EntityWeaponLightning;
+import com.divinerpgextended.entity.EntitySafeLightning;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
@@ -43,9 +43,9 @@ public class ItemSerenadeStriker extends ItemMod {
 			int z = rarTrace.blockZ;
 
 			if(Math.abs(Math.sqrt(player.posX*player.posX + player.posY*player.posY + player.posZ*player.posZ) - Math.sqrt(x*x+y*y+z*z)) < 100){
-				world.spawnEntityInWorld(new EntityWeaponLightning(world, x, y, z, player));
-				world.spawnEntityInWorld(new EntityWeaponLightning(world, x, y, z, player));
-				world.spawnEntityInWorld(new EntityWeaponLightning(world, x, y, z, player));
+				world.spawnEntityInWorld(new EntitySafeLightning(world, x, y, z, player));
+				world.spawnEntityInWorld(new EntitySafeLightning(world, x, y, z, player));
+				world.spawnEntityInWorld(new EntitySafeLightning(world, x, y, z, player));
 				if(!player.capabilities.isCreativeMode)stack.damageItem(1, player);
 			}
 		}

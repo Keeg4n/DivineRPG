@@ -3,7 +3,7 @@ package net.divinerpg.items.arcana;
 import net.divinerpg.items.base.ItemModSword;
 import net.divinerpg.libs.DivineRPGAchievements;
 import net.divinerpg.utils.events.ArcanaHelper;
-import net.divinerpg.entities.base.EntityWeaponLightning;
+import com.divinerpgextended.entity.EntitySafeLightning;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 
@@ -25,7 +25,7 @@ public class ItemStormSword extends ItemModSword {
             while (angle < 2 * Math.PI) {
                 int xOffset = (int) Math.round(Math.sin(angle) * i);
                 int zOffset = (int) Math.round(Math.cos(angle) * i);
-                if(Math.sqrt(xOffset*xOffset + zOffset*zOffset) > 3) world.spawnEntityInWorld(new EntityWeaponLightning(world, player.posX + xOffset, player.posY, player.posZ + zOffset, player));
+                if(Math.sqrt(xOffset*xOffset + zOffset*zOffset) > 3) world.spawnEntityInWorld(new EntitySafeLightning(world, player.posX + xOffset, player.posY, player.posZ + zOffset, player));
                 angle += Math.PI / 8.0D;
             }
         }
