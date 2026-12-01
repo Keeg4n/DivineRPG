@@ -13,8 +13,12 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.boss.KingRace;
+
 public class EntityKingOfScorchers extends EntityDivineRPGBoss {
     private int special;
+    /** His race in the chamber of the new kind (DivineRPG Extended). */
+    public final KingRace race = new KingRace(this);
 
 	public EntityKingOfScorchers(World var1) {
         super(var1);
@@ -41,6 +45,10 @@ public class EntityKingOfScorchers extends EntityDivineRPGBoss {
 	
 	@Override
     protected void updateAITasks() {
+    	if (this.race.turn()) { // in his chamber he races instead (DivineRPG Extended)
+    		super.updateAITasks();
+    		return;
+    	}
     	if (this.ticksExisted%250==0 && this.special == 0) {
     		this.special = 15;
     	}
