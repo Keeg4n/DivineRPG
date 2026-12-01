@@ -1,5 +1,6 @@
 package net.divinerpg.blocks.vethea;
 
+import com.divinerpgextended.vethea.VetheaStash;
 import java.util.Iterator;
 import java.util.Random;
 
@@ -39,7 +40,6 @@ public class BlockNightmareBed extends BlockBed {
     @SideOnly(Side.CLIENT)
     private IIcon[] side;
 
-    private NBTTagCompound persistantData;
 
     public BlockNightmareBed() {
         super();
@@ -70,8 +70,6 @@ public class BlockNightmareBed extends BlockBed {
                 i1 = world.getBlockMetadata(x, y, z);
             }
 
-            this.persistantData = player.getEntityData().getCompoundTag(player.PERSISTED_NBT_TAG);
-
             if (player.worldObj.provider.dimensionId != ConfigurationHelper.vethea) {
                 if (world.getBlockLightValue(x, y, z) > 7) {
                     player.addChatMessage(Util.getChatComponent("You can only use the Nightmare Bed in a dark place."));
@@ -98,12 +96,15 @@ public class BlockNightmareBed extends BlockBed {
                     EntityPlayer.EnumStatus enumstatus = player.sleepInBedAt(x, y, z);
                     MPPlayer.timeUntilPortal = 10;
                     MPPlayer.mcServer.getConfigurationManager().transferPlayerToDimension(MPPlayer, ConfigurationHelper.vethea, new TeleporterVethea(MPPlayer.mcServer.worldServerForDimension(ConfigurationHelper.vethea)));
-                    this.persistantData.setTag("OverworldInv", player.inventory.writeToNBT(new NBTTagList()));
-                    player.getEntityData().setTag("PlayerPersisted", this.persistantData);
-                    player.inventory.clearInventory(null, -1);
-                    NBTTagList inv = this.persistantData.getTagList("VetheaInv", 10);
-                    player.inventory.readFromNBT(inv);
-                    player.inventoryContainer.detectAndSendChanges();
+                    // DivineRPG's separate Vethea inventory, only while the DivineRPG Extended nightmare is off (VetheaStash)
+                    if (VetheaStash.divineSwap()) {
+                        NBTTagCompound persisted = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+                        persisted.setTag("OverworldInv", player.inventory.writeToNBT(new NBTTagList()));
+                        player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, persisted);
+                        player.inventory.clearInventory(null, -1);
+                        player.inventory.readFromNBT(persisted.getTagList("VetheaInv", 10));
+                        player.inventoryContainer.detectAndSendChanges();
+                    }
                     ChunkCoordinates c = new ChunkCoordinates();
                     c.posX = (int) player.posX + 2;
                     c.posY = 18;
@@ -114,12 +115,15 @@ public class BlockNightmareBed extends BlockBed {
                 return true;
             } else if (player.worldObj.provider.dimensionId == ConfigurationHelper.vethea) {
                 MPPlayer.mcServer.getConfigurationManager().transferPlayerToDimension(MPPlayer, 0, new TeleporterVethea(MPPlayer.mcServer.worldServerForDimension(0)));
-                this.persistantData.setTag("VetheaInv", player.inventory.writeToNBT(new NBTTagList()));
-                player.getEntityData().setTag("PlayerPersisted", this.persistantData);
-                player.inventory.clearInventory(null, -1);
-                NBTTagList inv = this.persistantData.getTagList("OverworldInv", 10);
-                player.inventory.readFromNBT(inv);
-                player.inventoryContainer.detectAndSendChanges();
+                // DivineRPG's separate Vethea inventory, only while the DivineRPG Extended nightmare is off (VetheaStash)
+                if (VetheaStash.divineSwap()) {
+                    NBTTagCompound persisted = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+                    persisted.setTag("VetheaInv", player.inventory.writeToNBT(new NBTTagList()));
+                    player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, persisted);
+                    player.inventory.clearInventory(null, -1);
+                    player.inventory.readFromNBT(persisted.getTagList("OverworldInv", 10));
+                    player.inventoryContainer.detectAndSendChanges();
+                }
                 return true;
             } else {
                 double d2 = (double) x + 0.5D;

@@ -1,5 +1,6 @@
 package net.divinerpg.blocks.vethea;
 
+import com.divinerpgextended.vethea.VetheaStash;
 import java.util.Random;
 
 import net.divinerpg.dimensions.base.DivineTeleporter;
@@ -14,6 +15,7 @@ import net.minecraft.block.BlockBreakable;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -55,13 +57,15 @@ public class BlockVetheaPortal extends BlockBreakable {
 
         		else if(player.dimension == ConfigurationHelper.vethea) {
         			player.timeUntilPortal = 10;
-        			NBTTagCompound persistantData = player.getEntityData().getCompoundTag(player.PERSISTED_NBT_TAG);
-        			persistantData.setTag("VetheaInv", player.inventory.writeToNBT(new NBTTagList()));
-                	player.getEntityData().setTag("PlayerPersisted", persistantData);
-                    player.inventory.clearInventory(null, -1);
-                    NBTTagList inv = persistantData.getTagList("OverworldInv", 10);
-                    player.inventory.readFromNBT(inv);
-                    player.inventoryContainer.detectAndSendChanges();
+        			// DivineRPG's separate Vethea inventory, only while the DivineRPG Extended nightmare is off (VetheaStash)
+        			if (VetheaStash.divineSwap()) {
+        				NBTTagCompound persisted = player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
+        				persisted.setTag("VetheaInv", player.inventory.writeToNBT(new NBTTagList()));
+        				player.getEntityData().setTag(EntityPlayer.PERSISTED_NBT_TAG, persisted);
+        				player.inventory.clearInventory(null, -1);
+        				player.inventory.readFromNBT(persisted.getTagList("OverworldInv", 10));
+        				player.inventoryContainer.detectAndSendChanges();
+        			}
         			player.mcServer.getConfigurationManager().transferPlayerToDimension(player, 0, new TeleporterVetheaToOverworld(player.mcServer.worldServerForDimension(0)));
         		}
         	}
