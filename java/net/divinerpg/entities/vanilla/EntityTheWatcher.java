@@ -35,6 +35,8 @@ public class EntityTheWatcher extends EntityDivineRPGBoss {
 	private int aggroCooldown = 0;
 	public int prevAttackCounter = 0;
 	public int attackCounter = 0;
+	/** His fight in the lair (DivineRPG Extended). */
+	public final WatcherHunt.State hunt = new WatcherHunt.State();
 	private ChunkCoordinates spawnPosition;
 	
 	public EntityTheWatcher(World var1) {
@@ -269,5 +271,12 @@ public class EntityTheWatcher extends EntityDivineRPGBoss {
 	@Override
 	public IChatComponent chat() {
 		return null;
+	}
+
+	@Override
+	public boolean attackEntityFrom(DamageSource source, float amount) {
+		// the transition roar in the lair: invulnerable (DivineRPG Extended)
+		if (!this.worldObj.isRemote && WatcherHunt.roaring(this) && source != DamageSource.outOfWorld) return false;
+		return super.attackEntityFrom(source, amount);
 	}
 }
