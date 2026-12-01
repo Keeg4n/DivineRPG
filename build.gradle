@@ -59,9 +59,9 @@ dependencies {
 
 test {
     useJUnit()
-    // TransformerTargetsTest runs the coremod patches over the DivineRPG classes of this build and over the jars of
-    // -PtestJars=<jars or folders, separated by the path separator> (the modpack mods folder)
-    systemProperty "dre.testJars", (project.hasProperty("testJars") ? project.property("testJars") + File.pathSeparator : "") + "$buildDir/classes/java/main"
+    // TransformerTargetsTest runs the coremod patches over the jars of -PtestJars=<jars or folders, separated by the path separator>
+    // (the modpack mods folder); by default libs (Thaumcraft there has a target)
+    systemProperty "dre.testJars", project.hasProperty("testJars") ? project.property("testJars") : "$projectDir/libs"
     testLogging {
         events "failed"
         exceptionFormat "full"
