@@ -13,6 +13,8 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.boss.MortumBosses;
+
 public class EntityKarot extends EntityDivineRPGBoss {
 	
     private int spawnTick;
@@ -40,6 +42,7 @@ public class EntityKarot extends EntityDivineRPGBoss {
 
     @Override
     public void onLivingUpdate() {
+        if (!this.worldObj.isRemote) MortumBosses.karotTurn(this); // mirrors the fighter's gear, looks into the mirror (DivineRPG Extended)
         if (this.spawnTick == 0 && !this.worldObj.isRemote) {
             EntityAngryBunny var2 = new EntityAngryBunny(this.worldObj);
             var2.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rand.nextFloat() * 360.0F, 0.0F);
@@ -85,6 +88,14 @@ public class EntityKarot extends EntityDivineRPGBoss {
     public void dropFewItems(boolean par1, int par2) {
         this.dropItem(TwilightItemsWeapons.halitePhaser, 1);
         if(this.rand.nextInt(2) == 0)this.dropItem(Item.getItemFromBlock(VanillaBlocks.karotStatue), 1);
+        MortumBosses.trophies(this);
+    }
+
+    /** Projectiles bounce off the mirror back at the shooter (DivineRPG Extended). */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (!this.worldObj.isRemote && MortumBosses.mirrorReflects(this, source, amount)) return false;
+        return super.attackEntityFrom(source, amount);
     }
 
 	@Override

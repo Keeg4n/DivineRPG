@@ -1,7 +1,9 @@
 package net.divinerpg.entities.twilight;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.divinerpg.entities.base.EntityDivineRPGBoss;
-import net.divinerpg.entities.twilight.projectile.EntityTwilightDemonShot;
 import net.divinerpg.libs.Sounds;
 import net.divinerpg.utils.blocks.VanillaBlocks;
 import net.divinerpg.utils.items.TwilightItemsWeapons;
@@ -9,12 +11,16 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.boss.MortumBosses;
+
 public class EntityTwilightDemon extends EntityDivineRPGBoss {
 	
-	int shooting;
+	/** Armed runes of his spell (DivineRPG Extended): {x, y, z, explosion tick}. */
+	public final List<double[]> runes = new ArrayList<double[]>();
 
 	public EntityTwilightDemon(World var1) {
 		super(var1);
@@ -49,26 +55,20 @@ public class EntityTwilightDemon extends EntityDivineRPGBoss {
 	@Override
 	public void onUpdate() {
 		super.onUpdate();
-		if(this.ticksExisted%160==0) this.shooting=100;
 		this.entityToAttack = this.worldObj.getClosestVulnerablePlayerToEntity(this, 40D);
-		if(this.entityToAttack != null && !this.worldObj.isRemote && this.shooting>0) {
-			double tx = this.entityToAttack.posX - this.posX;
-	        double ty = this.entityToAttack.boundingBox.minY - this.posY-2;
-	        double tz = this.entityToAttack.posZ - this.posZ;
-			double angle = Math.atan(-(tx)/(tz));
-			EntityTwilightDemonShot e = new EntityTwilightDemonShot(this.worldObj, this);
-			e.posZ += Math.sin(angle);
-			e.posX += Math.cos(angle);
-			e.setThrowableHeading(tx-Math.cos(angle), ty, tz-Math.sin(angle), 1.6f, 0);
-			this.worldObj.spawnEntityInWorld(e);
-			
-			EntityTwilightDemonShot e1 = new EntityTwilightDemonShot(this.worldObj, this);
-			e1.posZ -= Math.sin(angle);
-			e1.posX -= Math.cos(angle);
-			e1.setThrowableHeading(tx+Math.cos(angle), ty, tz+Math.sin(angle), 1.6f, 0);
-			this.worldObj.spawnEntityInWorld(e1);
-		}
-		if(this.shooting>0)this.shooting--;
+	}
+
+	/** He casts spells instead of shooting: runes and blinks, the tower floors, the offer to part ways (DivineRPG Extended). */
+	@Override
+	public void onLivingUpdate() {
+		if(!this.worldObj.isRemote) MortumBosses.demonTurn(this);
+		super.onLivingUpdate();
+	}
+
+	@Override
+	public boolean attackEntityFrom(DamageSource source, float amount) {
+		if(!this.worldObj.isRemote && MortumBosses.demonDodges(this, source)) return false;
+		return super.attackEntityFrom(source, amount);
 	}
 
 	@Override
@@ -78,6 +78,7 @@ public class EntityTwilightDemon extends EntityDivineRPGBoss {
 			case 1: this.dropItem(TwilightItemsWeapons.haliteBow, 1);
 		}
 		if(this.rand.nextInt(2) == 0)this.dropItem(Item.getItemFromBlock(VanillaBlocks.twilightDemonStatue), 1);
+		MortumBosses.trophies(this);
 	}
 
 	@Override
