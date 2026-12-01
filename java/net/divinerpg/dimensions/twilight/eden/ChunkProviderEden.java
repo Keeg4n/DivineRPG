@@ -1,5 +1,6 @@
 package net.divinerpg.dimensions.twilight.eden;
 
+import com.divinerpgextended.world.PopulationResend;
 import java.util.List;
 import java.util.Random;
 
@@ -319,8 +320,18 @@ public class ChunkProviderEden implements IChunkProvider{
 		return var1;
 	}
 
+	/** What population builds reaches players as whole chunk sections (DivineRPG Extended, PopulationResend). */
 	@Override
-	public void populate(IChunkProvider ichunkprovider, int i, int j) {
+	public void populate(IChunkProvider provider, int chunkX, int chunkZ) {
+		PopulationResend.begin();
+		try {
+			decorate(provider, chunkX, chunkZ);
+		} finally {
+			PopulationResend.end();
+		}
+	}
+
+	private void decorate(IChunkProvider ichunkprovider, int i, int j) {
 		BlockFalling.fallInstantly = true;
 		int var4 = i * 16;
 		int var5 = j * 16;

@@ -1,5 +1,6 @@
 package net.divinerpg.dimensions.twilight.skythern;
 
+import com.divinerpgextended.world.twilight.WorldGenNests;
 import java.util.List;
 import java.util.Random;
 
@@ -353,7 +354,7 @@ public class ChunkProviderSkythern implements IChunkProvider{
 			var19 = var4 + this.rand.nextInt(16) + 8;
 			var20 = var5 + this.rand.nextInt(16) + 8;
 			var21 = this.worldObj.getTopSolidOrLiquidBlock(var19, var20);
-			var17.generate(this.worldObj, this.rand, var19, var21, var20);
+			if (!WorldGenNests.templeIsland(this.worldObj, var19, var20)) var17.generate(this.worldObj, this.rand, var19, var21, var20); // no trees on the temple island
 		}
 		
 		for (var18 = 0; var18 < 7; ++var18) {
@@ -361,7 +362,7 @@ public class ChunkProviderSkythern implements IChunkProvider{
 			var19 = var4 + this.rand.nextInt(16) + 8;
 			var20 = var5 + this.rand.nextInt(16) + 8;
 			var21 = 128;
-			var17.generate(this.worldObj, this.rand, var19, var21, var20);
+			if (!WorldGenNests.templeIsland(this.worldObj, var19, var20)) var17.generate(this.worldObj, this.rand, var19, var21, var20); // no trees on the temple island
 		}
 		
 		for (int c = 0; c < 60; ++c) {
