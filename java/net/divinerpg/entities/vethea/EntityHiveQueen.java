@@ -31,13 +31,11 @@ public class EntityHiveQueen extends EntityDivineRPGBoss {
     public static final int BASE_SWARM = 20, SWARM_PER_PLAYER = 6, ENGAGE = 16, LEAVE = 32;
     private static final String LEFT = "dreSwarmLeft", SWARM = "dreSwarmNeed", WOKEN = "dreWake";
 
-    private int spawnTick;
     private int deathTicks;
 
     public EntityHiveQueen(World var1) {
         super(var1);
         addAttackingAI();
-        this.spawnTick = 80;
         this.setSize(1.5F, 4.0F);
     }
 
@@ -63,23 +61,7 @@ public class EntityHiveQueen extends EntityDivineRPGBoss {
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
-        if (this.spawnTick % 40 == 0 && !this.worldObj.isRemote && this.worldObj.getClosestVulnerablePlayerToEntity(this, 20) != null) {
-            if (this.rand.nextBoolean()) {
-                EntityHoverStinger var2 = new EntityHoverStinger(this.worldObj);
-                var2.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rand.nextFloat() * 360.0F, 0.0F);
-                this.worldObj.spawnEntityInWorld(var2);
-                this.worldObj.spawnParticle("reddust", var2.posX, var2.posY + 0.5D, var2.posZ, this.rand.nextGaussian() * 2.0D - 1.0D, this.rand.nextGaussian() * 2.0D - 1.0D, this.rand.nextGaussian() * 2.0D - 1.0D);
-            } else {
-                EntityHiveSoldier var2 = new EntityHiveSoldier(this.worldObj);
-                var2.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rand.nextFloat() * 360.0F, 0.0F);
-                this.worldObj.spawnEntityInWorld(var2);
-                this.worldObj.spawnParticle("reddust", var2.posX, var2.posY + 0.5D, var2.posZ, this.rand.nextGaussian() * 2.0D - 1.0D, this.rand.nextGaussian() * 2.0D - 1.0D, this.rand.nextGaussian() * 2.0D - 1.0D);
-
-            }
-            spawnTick = 80;
-        }
-
-        this.spawnTick--;
+        // the swarm (released with a limit and counted) replaces Divine's spawner, which added unlimited uncounted ones every 2-4 s
         if (!this.worldObj.isRemote && getHealth() > 0 && !getEntityData().getBoolean(WOKEN)) swarmFight();
     }
 
