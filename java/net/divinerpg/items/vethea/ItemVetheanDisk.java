@@ -32,18 +32,8 @@ public class ItemVetheanDisk extends ItemMod {
     }
 
     @Override
-    public ItemStack onItemRightClick(ItemStack par1, World par2, EntityPlayer par3) {
-        if (!par3.capabilities.isCreativeMode) {
-            --par1.stackSize;
-        }
-
-        par2.playSoundAtEntity(par3, "random.bow", 0.5F, 0.4F / (itemRand.nextFloat() * 0.4F + 0.8F));
-
-        if (!par2.isRemote) {
-            shoot(par1, par2, par3);
-        }
-
-        return par1;
+    public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+        return com.divinerpgextended.vethea.DiskThrow.use(stack, world, player); // thrown like the tomahawk
     }
 
     protected void shoot(ItemStack stack, World par2, EntityPlayer par3){}
