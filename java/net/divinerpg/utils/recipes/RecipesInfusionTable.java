@@ -132,10 +132,10 @@ public class RecipesInfusionTable {
 		return null;
 	}
 	
-	private static class InfusionRecipe {
+	public static class InfusionRecipe {
 		public final Item template;
 		public final Item lump;
-		private final int lumpCount;
+		public final int lumpCount;
 		
 		public InfusionRecipe(Item lump, Item template, int lumpCount) {
 			this.lump=lump;

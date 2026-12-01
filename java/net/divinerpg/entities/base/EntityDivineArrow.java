@@ -514,4 +514,11 @@ public class EntityDivineArrow extends EntityArrow {
         return this.dataWatcher.getWatchableObjectString(17);
     }
 
+    public boolean isInGround() {
+        return inGround;
+    }
+
+    public int getTicksInGround() {
+        return ticksInGround;
+    }
 }

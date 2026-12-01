@@ -52,4 +52,9 @@ public abstract class EntityHeatSeekingProjectile extends EntityThrowable {
         
         if(this.ticksExisted>50)this.setDead();
     }
+
+    /** Steers the projectile at a target (arcane homing of DivineRPG Extended). */
+    public void setTarget(Entity target) {
+        this.target = target;
+    }
 }

@@ -130,4 +130,32 @@ public class ItemProjectileShooter extends ItemMod {
 		this.fx = fx;
 		return this;
 	}
+
+	public Item getAmmo() {
+		return ammo;
+	}
+
+	/** DivineRPG Extended tunes shooters: dust of their world for phasers and blitzes, none for the cyclops staff (null - no ammo). */
+	public ItemProjectileShooter setAmmo(Item ammo) {
+		this.ammo = ammo;
+		return this;
+	}
+
+	/** Uses before the shooter breaks; -1 - never breaks. */
+	public ItemProjectileShooter setUses(int uses) {
+		this.uses = uses;
+		return this;
+	}
+
+	/** Ticks between shots. */
+	public ItemProjectileShooter setDelay(int delay) {
+		this.delay = delay;
+		return this;
+	}
+
+	/** The shot sound (null - silent, the caller plays its own). */
+	public ItemProjectileShooter setSoundName(String soundName) {
+		this.soundName = soundName;
+		return this;
+	}
 }

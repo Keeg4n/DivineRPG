@@ -57,7 +57,7 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 		if(barValue >= max){
 			barValue = max;
 		}
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 	}                
 
 	public boolean useBar(float amount) {
@@ -67,7 +67,7 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 		}
 		barValue -= amount;
 		regenDelay = 50;
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 		return true;
 	}
 
@@ -77,7 +77,7 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 		} else {
 			regenDelay--;
 		}
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 	}
 	
 	/**
@@ -95,7 +95,7 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 
 	public void forceRegen(float amount) {
 		barValue += amount;
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 	}
 
 	public float getBarValue() {
@@ -104,15 +104,25 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 
 	public void setBarValue(float i) {
 		barValue = i;
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 	}
 	
 	public void removeValue(float i) {
 		regenDelay = 50;
 		barValue -= i;
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 	}
 
     @Override
 	public void init(Entity entity, World world) {}
+
+	public EntityPlayer getPlayer() {
+		return player;
+	}
+
+	/** Sends the bar to the player's client; a player without a connection (a training dummy copy) gets nothing. */
+	private void sync() {
+		if(player instanceof EntityPlayerMP && ((EntityPlayerMP)player).playerNetServerHandler != null)
+			DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+	}
 }

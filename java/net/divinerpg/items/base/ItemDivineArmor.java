@@ -210,4 +210,17 @@ public class ItemDivineArmor extends ItemArmor implements ISpecialArmor, IReveal
 	public int getVisDiscount(ItemStack stack, EntityPlayer player, Aspect aspect) {
 		return Goggles.discount(stack);
 	}
+
+    /** DivineRPG Extended makes bedrock armor unbreakable (the tooltip says so). */
+    public ItemDivineArmor setUnbreakable(boolean unbreakable) {
+        this.unbreakable = unbreakable;
+        return this;
+    }
+
+    /** Protection by the config of DivineRPG Extended: of a full set (percent) and of this piece (fraction of damage). */
+    public ItemDivineArmor setReduction(int fullReduction, double damageReduction) {
+        this.fullReduction = fullReduction;
+        this.damageReduction = damageReduction;
+        return this;
+    }
 }
