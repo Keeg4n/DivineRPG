@@ -12,6 +12,8 @@ import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
+import com.divinerpgextended.boss.MortumArenaBosses;
+
 public class EntitySoulFiendProjectile extends EntityThrowable {
 
 	public EntitySoulFiendProjectile(World w) {
@@ -25,7 +27,9 @@ public class EntitySoulFiendProjectile extends EntityThrowable {
 	@Override
 	protected void onImpact(MovingObjectPosition pos) {
 		if(pos.entityHit==null) {
-			for(int i = 0; i<3; i++) {
+			// in his Mortum arena the Soul Fiend raises souls from the graves instead of spiders (DivineRPG Extended)
+			boolean spiders = this.getThrower() == null || !MortumArenaBosses.arena(this.getThrower());
+			for(int i = 0; i<3 && spiders; i++) {
 				EntitySoulSpider e = new EntitySoulSpider(this.worldObj);
 				e.setLocationAndAngles(this.posX, this.posY, this.posZ, 0, 0);
 				if(!this.worldObj.isRemote) this.worldObj.spawnEntityInWorld(e);

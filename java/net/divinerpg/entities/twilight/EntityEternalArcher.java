@@ -1,5 +1,8 @@
 package net.divinerpg.entities.twilight;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.divinerpg.entities.base.EntityDivineRPGBoss;
 import net.divinerpg.entities.twilight.projectile.EntityEternalArcherArrow;
 import net.divinerpg.utils.blocks.VanillaBlocks;
@@ -9,12 +12,18 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.boss.MortumArenaBosses;
+
 public class EntityEternalArcher extends EntityDivineRPGBoss{
+	/** His armed arrow rains {x, y, z, fall tick} and the volley arrows piercing his gallery (DivineRPG Extended). */
+	public final List<double[]> rains = new ArrayList<double[]>();
+	public final List<EntityArrow> piercing = new ArrayList<EntityArrow>();
 	
 	private int armSelected;
 	private int abilityTick;
@@ -36,6 +45,7 @@ public class EntityEternalArcher extends EntityDivineRPGBoss{
 	
 	@Override
 	public void onLivingUpdate() {
+		if(!this.worldObj.isRemote) MortumArenaBosses.archerTurn(this); // volleys, runners and arrow rain in his gallery (DivineRPG Extended)
 		super.onLivingUpdate();
 		
 		if(this.entityToAttack != null) this.getLookHelper().setLookPosition(this.entityToAttack.posX, this.entityToAttack.posY + (double)this.entityToAttack.getEyeHeight(), this.entityToAttack.posZ, 10.0F, 5);

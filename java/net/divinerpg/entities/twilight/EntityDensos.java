@@ -9,9 +9,12 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.boss.IBossDisplayData;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+
+import com.divinerpgextended.boss.MortumArenaBosses;
 
 public class EntityDensos extends EntityDivineRPGBoss {
 	
@@ -71,4 +74,25 @@ public class EntityDensos extends EntityDivineRPGBoss {
 	public IChatComponent chat() {
 		return null;
 	}
+
+    /** In his Mortum arena: the duel with his brother (DivineRPG Extended). */
+    @Override
+    public void onLivingUpdate() {
+        if (!this.worldObj.isRemote) MortumArenaBosses.twinTurn(this);
+        super.onLivingUpdate();
+    }
+
+    /** Outside his duel he can't be hurt (DivineRPG Extended). */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (!this.worldObj.isRemote && MortumArenaBosses.shielded(this, source)) return false;
+        return super.attackEntityFrom(source, amount);
+    }
+
+    /** The brother is enraged and raises him once (DivineRPG Extended). */
+    @Override
+    public void onDeath(DamageSource source) {
+        super.onDeath(source);
+        if (!this.worldObj.isRemote) MortumArenaBosses.twinDied(this);
+    }
 }

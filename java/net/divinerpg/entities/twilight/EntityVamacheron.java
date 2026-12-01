@@ -20,6 +20,8 @@ import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 
+import com.divinerpgextended.boss.MortumArenaBosses;
+
 public class EntityVamacheron extends EntityDivineRPGBoss {
 
 	private int waitTick;
@@ -64,5 +66,12 @@ public class EntityVamacheron extends EntityDivineRPGBoss {
 	@Override
 	public IChatComponent chat() {
 		return null;
+	}
+
+	/** In his Mortum arena: the charge (DivineRPG Extended). */
+	@Override
+	public void onLivingUpdate() {
+		if(!this.worldObj.isRemote) MortumArenaBosses.vamacheronTurn(this);
+		super.onLivingUpdate();
 	}
 }

@@ -11,9 +11,12 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+
+import com.divinerpgextended.boss.MortumArenaBosses;
 
 public class EntitySoulFiend extends EntityDivineRPGBoss {
 
@@ -39,6 +42,7 @@ public class EntitySoulFiend extends EntityDivineRPGBoss {
 	
 	@Override
 	public void onUpdate() {
+		if(!this.worldObj.isRemote) MortumArenaBosses.fiendTurn(this); // souls from the graves of his arena (DivineRPG Extended)
 		super.onUpdate();
 		if(!this.worldObj.isRemote && this.ticksExisted % 300 == 0) {
 			for(int i = 0; i<4; i++) {
@@ -84,5 +88,12 @@ public class EntitySoulFiend extends EntityDivineRPGBoss {
 	@Override
 	public IChatComponent chat() {
 		return null;
+	}
+
+	/** While at least one of his souls is alive he is invulnerable (DivineRPG Extended). */
+	@Override
+	public boolean attackEntityFrom(DamageSource source, float amount) {
+		if(!this.worldObj.isRemote && MortumArenaBosses.shielded(this, source)) return false;
+		return super.attackEntityFrom(source, amount);
 	}
 }
