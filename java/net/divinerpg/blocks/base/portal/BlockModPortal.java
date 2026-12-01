@@ -3,6 +3,7 @@ package net.divinerpg.blocks.base.portal;
 import java.util.Random;
 
 import net.divinerpg.blocks.base.BlockModFire;
+import com.divinerpgextended.portal.TwilightTeleporter;
 import net.divinerpg.dimensions.base.DivineTeleporter;
 import net.divinerpg.entities.fx.EntityEdenPortalFX;
 import net.divinerpg.entities.fx.EntityMortumPortalFX;
@@ -74,7 +75,7 @@ public class BlockModPortal extends BlockBreakable {
             else if (thePlayer.dimension != dimensionID) {
                 thePlayer.timeUntilPortal = 10;
                 thePlayer.mcServer.getConfigurationManager()
-                        .transferPlayerToDimension(thePlayer, dimensionID, new DivineTeleporter(thePlayer.mcServer.worldServerForDimension(dimensionID), dimensionID, this, blockFrame));
+                        .transferPlayerToDimension(thePlayer, dimensionID, new TwilightTeleporter(thePlayer.mcServer.worldServerForDimension(dimensionID), dimensionID, this, blockFrame));
                 if (thePlayer.dimension == ConfigurationHelper.iceika)
                     thePlayer.triggerAchievement(DivineRPGAchievements.frozenLand);
 
@@ -86,7 +87,7 @@ public class BlockModPortal extends BlockBreakable {
 
             } else {
                 thePlayer.timeUntilPortal = 10;
-                thePlayer.mcServer.getConfigurationManager().transferPlayerToDimension(thePlayer, 0, new DivineTeleporter(thePlayer.mcServer.worldServerForDimension(0), 0, this, blockFrame));
+                thePlayer.mcServer.getConfigurationManager().transferPlayerToDimension(thePlayer, 0, new TwilightTeleporter(thePlayer.mcServer.worldServerForDimension(0), 0, this, blockFrame));
             }
         } else {
         	if(entity.dimension != this.dimensionID) {
