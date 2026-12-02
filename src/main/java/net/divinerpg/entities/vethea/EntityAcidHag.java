@@ -39,7 +39,8 @@ public class EntityAcidHag extends VetheaMob {
     public void onLivingUpdate() {
         super.onLivingUpdate();
         
-        if (this.worldObj.getBlock((int)Math.round(this.posX)-1, MathHelper.floor_double(this.posY) - 1, (int)Math.round(this.posZ)-1).isOpaqueCube() && this.worldObj.getBlock((int)Math.round(this.posX)-1, MathHelper.floor_double(this.posY), (int)Math.round(this.posZ)-1) == Blocks.air) {
+        // the server places the acid and sends it; the client placed its own ghost blocks where its copy of the hag stood
+        if (!this.worldObj.isRemote && this.worldObj.getBlock((int)Math.round(this.posX)-1, MathHelper.floor_double(this.posY) - 1, (int)Math.round(this.posZ)-1).isOpaqueCube() && this.worldObj.getBlock((int)Math.round(this.posX)-1, MathHelper.floor_double(this.posY), (int)Math.round(this.posZ)-1) == Blocks.air) {
             this.worldObj.setBlock((int)Math.round(this.posX)-1, MathHelper.floor_double(this.posY), (int)Math.round(this.posZ)-1, VetheaBlocks.blockAcid);
         }
     }
