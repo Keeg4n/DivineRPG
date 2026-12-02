@@ -2,6 +2,7 @@ package net.divinerpg.entities.vethea;
 
 import net.divinerpg.entities.base.EntityDivineRPGMob;
 import net.divinerpg.libs.Sounds;
+import net.divinerpg.utils.config.ConfigurationHelper;
 import net.divinerpg.utils.items.VetheaItems;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EnumCreatureAttribute;
@@ -55,7 +56,8 @@ public class EntityLheiva extends VetheaMob {
     public boolean attackEntityFrom(DamageSource source, float par2) {
         Entity var1 = source.getEntity();
         if (var1 != null && var1 instanceof EntityPlayer) {
-            if (((EntityPlayer)var1).inventory.hasItem(VetheaItems.heivaBelt))
+            // the belt requirement is a config setting (on by default, as in 1.4.1.5)
+            if (!ConfigurationHelper.lheivaNeedsHeivaBelt || ((EntityPlayer)var1).inventory.hasItem(VetheaItems.heivaBelt))
                 return super.attackEntityFrom(source, par2);
         } else if(source == DamageSource.outOfWorld) return super.attackEntityFrom(source, par2);
         return false;

@@ -27,6 +27,8 @@ public class ConfigurationHelper {
     public static int     arcanaX, arcanaY;
     /** The Nightmare Bed and the Vethea portal swap the player's inventory with a separate Vethea one (default, as in 1.4.1.5). */
     public static boolean vetheaInventory;
+    /** A player can hurt L Heiva only while carrying a Band of Heiva Hunting (default, as in 1.4.1.5). */
+    public static boolean lheivaNeedsHeivaBelt;
 
     public static void dimensionInit() {
         edenBiome = cfg.get("Dimension", "Eden biome ID", 100).getInt();
@@ -68,6 +70,11 @@ public class ConfigurationHelper {
         arcanaX = cfg.get("GUI", "Arcana Bar X", 111).getInt();
         arcanaY = cfg.get("GUI", "Arcana Bar Y", 18).getInt();
         updateChecker = cfg.get("Updates", "Check For Updates", true).getBoolean(true);
+
+        // false - any player can hurt L Heiva; everything else in her damage handling stays as in 1.4.1.5
+        lheivaNeedsHeivaBelt = cfg.get("Vethea Mobs", "Require Band of Heiva Hunting to hurt L Heiva", true,
+                "true (as in DivineRPG 1.4.1.5): a player can hurt L Heiva only while carrying a Band of Heiva Hunting. "
+                + "false: any player can hurt her. Damage without a player stays blocked (except the void) either way.").getBoolean(true);
     }
 
     public static int getConfig(String name) {
