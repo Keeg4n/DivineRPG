@@ -39,6 +39,10 @@ public class EventArmorTick {
 
 	@SubscribeEvent
     public void onTickEvent(PlayerTickEvent evt) {
+        // another player on this client (FML ticks them there too): their armor works on the server, here it only changed this
+        // client's copy of them, which nothing shows. isServerWorld is true for every player on the server and for the local player
+        // (it overrides it), false only for the copies of other players on a client
+        if (!evt.player.isServerWorld()) return;
         // the worn armor is per call: it was kept in fields of this one handler, which the client and the integrated server
         // threads (and all players) overwrote for each other
         Item boots, body, legs, helmet;
