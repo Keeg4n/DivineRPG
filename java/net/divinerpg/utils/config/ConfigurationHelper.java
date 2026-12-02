@@ -25,6 +25,8 @@ public class ConfigurationHelper {
     public static int     eden, wildwood, apalachia, skythern, mortum, vethea, arcana, iceika;
     public static int     edenBiome, wildwoodBiome, apalachiaBiome, skythernBiome, mortumBiome, vetheaBiome, arcanaBiome, iceikaBiome;
     public static int     arcanaX, arcanaY;
+    /** The Nightmare Bed and the Vethea portal swap the player's inventory with a separate Vethea one (default, as in 1.4.1.5). */
+    public static boolean vetheaInventory;
 
     public static void dimensionInit() {
         edenBiome = cfg.get("Dimension", "Eden biome ID", 100).getInt();
@@ -53,6 +55,9 @@ public class ConfigurationHelper {
         keepLoadingVethea = cfg.get("Dimension", "Keep loading Vethea", false).getBoolean(true);
         keepLoadingArcana = cfg.get("Dimension", "Keep loading Arcana", false).getBoolean(true);
         keepLoadingIceika = cfg.get("Dimension", "Keep loading Iceika", false).getBoolean(true);
+
+        // the same setting as in DivineRPG 1.4.2.3: false - the Nightmare Bed and the Vethea portal keep the player's inventory
+        vetheaInventory = cfg.get("Vethea Inventory", "Enable Vethea-exclusive inventory system", true).getBoolean(true);
     }
 
     public static void miscInit() {
