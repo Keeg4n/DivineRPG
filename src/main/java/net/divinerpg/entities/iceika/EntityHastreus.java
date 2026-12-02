@@ -4,6 +4,7 @@ import java.util.List;
 
 import net.divinerpg.entities.base.EntityDivineRPGMob;
 import net.divinerpg.libs.Sounds;
+import net.divinerpg.utils.Util;
 import net.divinerpg.utils.items.IceikaItems;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -20,7 +21,6 @@ import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.World;
 
 public class EntityHastreus extends EntityDivineRPGMob {
@@ -52,10 +52,14 @@ public class EntityHastreus extends EntityDivineRPGMob {
             float var1 = this.getBrightness(1.0F);
         }
         
-        List<Entity> e = this.worldObj.getEntitiesWithinAABBExcludingEntity(this, this.boundingBox.expand(5, 5, 5));
-        
-        for(Entity entity : e) {
-        	if(entity instanceof EntityPlayer && this.canEntityBeSeen(entity)) ((EntityPlayer)entity).addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 12, 18, true));
+        // potions are the server's (it sends them to the player); on the client this only gave the client its own copy of the effect.
+        // The slowness is extended in place while the player is near and seen, so it still ends 12 ticks after that (see Util)
+        if(!this.worldObj.isRemote) {
+            List<Entity> e = this.worldObj.getEntitiesWithinAABBExcludingEntity(this, this.boundingBox.expand(5, 5, 5));
+            
+            for(Entity entity : e) {
+            	if(entity instanceof EntityPlayer && this.canEntityBeSeen(entity)) Util.refreshAmbientEffect((EntityPlayer)entity, Potion.moveSlowdown.id, 12, 18);
+            }
         }
         
         super.onLivingUpdate();
