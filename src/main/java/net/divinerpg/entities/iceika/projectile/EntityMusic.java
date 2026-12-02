@@ -32,10 +32,17 @@ public class EntityMusic extends EntityThrowable {
         super(var1, var2, var4, var6);
     }
     
-    @SideOnly(Side.CLIENT)
+    /** A note lives this many ticks at most (5 s): one that never hits anything (shot into the sky or the void) is not kept for ever. */
+    public static final int LIFE = 100;
+
     @Override
     public void onUpdate()  {
         super.onUpdate();
+        // this ran on the client only, so the server never ended a note; the particle stays client-side
+        if (!this.worldObj.isRemote) {
+            if (this.ticksExisted > LIFE) this.setDead();
+            return;
+        }
         this.worldObj.spawnParticle("note", this.posX, this.posY, this.posZ, (double)color / 24.0D, 0.0D, 0.0D);
     }
 

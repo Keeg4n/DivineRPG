@@ -33,10 +33,14 @@ public class EntityCarol extends EntityThrowable {
         super(var1, var2, var4, var6);
     }
     
-    @SideOnly(Side.CLIENT)
     @Override
     public void onUpdate()  {
         super.onUpdate();
+        // this ran on the client only, so the server never ended a note; the particle stays client-side
+        if (!this.worldObj.isRemote) {
+            if (this.ticksExisted > EntityMusic.LIFE) this.setDead();
+            return;
+        }
         if (color >= 24) {
         	color = 0;
         }
