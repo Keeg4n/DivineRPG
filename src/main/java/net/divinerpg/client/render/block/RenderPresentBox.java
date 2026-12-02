@@ -21,7 +21,6 @@ public class RenderPresentBox extends TileEntitySpecialRenderer {
 	}
 
 	public void render(TileEntityPresentBox entity, double x, double y, double z, float f) {
-		model = new ModelPresentBox();//TODO: remove
 		int i;
 		
 		if (!entity.hasWorldObj()) {

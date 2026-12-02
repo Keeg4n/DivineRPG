@@ -21,6 +21,9 @@ public class RenderWreck extends RenderLiving {
 	private ModelBase form1 = new WreckForm1();
 	private ModelBase form2 = new WreckForm2();
 	private ModelBase form3 = new WreckForm3();
+	private static final ResourceLocation MELEE = new ResourceLocation(Reference.PREFIX + "textures/mobs/wreckMelee.png"),
+		ARCANIC = new ResourceLocation(Reference.PREFIX + "textures/mobs/wreckArcanic.png"),
+		RANGED = new ResourceLocation(Reference.PREFIX + "textures/mobs/wreckRanged.png");
 
 	public RenderWreck(ModelBase var1, float var2) {
 		super(var1, var2);
@@ -53,12 +56,12 @@ public class RenderWreck extends RenderLiving {
 	protected ResourceLocation getEntityTexture(Entity entity) {
 		EntityWreck wreck = (EntityWreck)entity;
 		if(wreck.getAbilityType() == 0) {
-			return new ResourceLocation(Reference.PREFIX + "textures/mobs/wreckMelee.png");
+			return MELEE;
 		} else if(wreck.getAbilityType() == 1) {
-			return new ResourceLocation(Reference.PREFIX + "textures/mobs/wreckArcanic.png");
+			return ARCANIC;
 		} else if(wreck.getAbilityType() == 2) {
-			return new ResourceLocation(Reference.PREFIX + "textures/mobs/wreckRanged.png");
+			return RANGED;
 		}
-		return new ResourceLocation(Reference.PREFIX + "textures/mobs/wreckMelee.png");
+		return MELEE;
 	}
 }

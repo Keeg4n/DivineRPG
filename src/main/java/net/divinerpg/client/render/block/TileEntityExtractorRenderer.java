@@ -11,6 +11,7 @@ import net.minecraft.util.ResourceLocation;
 
 public class TileEntityExtractorRenderer extends TileEntitySpecialRenderer {
 
+	private static final ResourceLocation TEXTURE = new ResourceLocation(Reference.PREFIX + "textures/model/extractor.png");
 	private ModelExtractor model;
 	
 	public TileEntityExtractorRenderer() {
@@ -19,7 +20,7 @@ public class TileEntityExtractorRenderer extends TileEntitySpecialRenderer {
 	
 	@Override
 	public void renderTileEntityAt(TileEntity var1, double x, double y, double z, float var8) {
-		Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation(Reference.PREFIX + "textures/model/extractor.png"));
+		Minecraft.getMinecraft().getTextureManager().bindTexture(TEXTURE);
         GL11.glPushMatrix();
         GL11.glTranslatef((float)x + 0.5F, (float)y, (float)z + 0.5F);
         model.render(0.0625F);

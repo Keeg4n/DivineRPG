@@ -11,6 +11,7 @@ import org.lwjgl.opengl.GL11;
 
 public class TileEntityParasectaAltarRenderer extends TileEntitySpecialRenderer {
 
+	private static final ResourceLocation TEXTURE = new ResourceLocation(Reference.PREFIX + "textures/model/parasectaAltar.png");
 	private ModelParasectaAltar model;
 
 	public TileEntityParasectaAltarRenderer() {
@@ -19,7 +20,7 @@ public class TileEntityParasectaAltarRenderer extends TileEntitySpecialRenderer 
 
 	@Override
 	public void renderTileEntityAt(TileEntity var1, double x, double y, double z, float var8) {
-		Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation(Reference.PREFIX + "textures/model/parasectaAltar.png"));
+		Minecraft.getMinecraft().getTextureManager().bindTexture(TEXTURE);
 		GL11.glPushMatrix();
 		GL11.glTranslatef((float)x + 0.5F, (float)y - 0.6F, (float)z + 0.5F);
 		model.render(0.0625F);

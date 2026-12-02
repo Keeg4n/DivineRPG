@@ -14,6 +14,7 @@ import org.lwjgl.opengl.GL12;
 public class RenderSaguaroWormShot extends Render {
 
     private ModelSaguaroWormShot model = new ModelSaguaroWormShot();
+    private static final ResourceLocation TEXTURE = new ResourceLocation(Reference.PREFIX+"textures/projectiles/saguaroWorm.png");
 
     @Override
     public void doRender(Entity projectile, double x, double y, double z, float par8, float par9) {
@@ -27,6 +28,6 @@ public class RenderSaguaroWormShot extends Render {
 
     @Override
     protected ResourceLocation getEntityTexture(Entity entity) {
-        return new ResourceLocation(Reference.PREFIX+"textures/projectiles/saguaroWorm.png");
+        return TEXTURE;
     }
 }

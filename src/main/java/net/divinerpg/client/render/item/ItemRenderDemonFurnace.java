@@ -11,6 +11,10 @@ import org.lwjgl.opengl.GL11;
 
 public class ItemRenderDemonFurnace implements IItemRenderer {
 
+	/** Made once: a new texture name and a new model, with its own new display list that is never freed, were made every frame. */
+	private static final ResourceLocation TEXTURE = new ResourceLocation(Reference.PREFIX + "textures/model/demonFurnace.png");
+	private final ModelDemonFurnace model = new ModelDemonFurnace();
+
 	@Override
 	public boolean handleRenderType(ItemStack item, ItemRenderType type) {
 		return true;
@@ -23,7 +27,7 @@ public class ItemRenderDemonFurnace implements IItemRenderer {
 
 	@Override
 	public void renderItem(ItemRenderType type, ItemStack item, Object... data) {
-		Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation(Reference.PREFIX + "textures/model/demonFurnace.png"));
+		Minecraft.getMinecraft().getTextureManager().bindTexture(TEXTURE);
 		GL11.glPushMatrix();
 			switch(type){
 			case EQUIPPED:
@@ -46,7 +50,7 @@ public class ItemRenderDemonFurnace implements IItemRenderer {
 			default: 
 				break;
 			}
-			new ModelDemonFurnace().render(0.0652F);
+			model.render(0.0652F);
 		GL11.glPopMatrix();
 	}
 }

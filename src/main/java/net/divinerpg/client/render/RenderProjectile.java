@@ -1,5 +1,8 @@
 package net.divinerpg.client.render;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import net.divinerpg.entities.vanilla.projectile.EntityShooterBullet;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
@@ -10,6 +13,9 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
 public class RenderProjectile extends Render {
+	
+	/** Bullet textures by name, made once (a new one was made for every bullet every frame). */
+	private static final Map<String, ResourceLocation> TEXTURES = new HashMap<String, ResourceLocation>();
 	
     @Override
     public void doRender(Entity projectile, double x, double y, double z, float par8, float par9) {
@@ -41,6 +47,10 @@ public class RenderProjectile extends Render {
 
 	@Override
 	protected ResourceLocation getEntityTexture(Entity entity) {
-		return entity instanceof EntityShooterBullet ? new ResourceLocation(((EntityShooterBullet)entity).getTextureName()) : null;
+		if(!(entity instanceof EntityShooterBullet)) return null;
+		String name = ((EntityShooterBullet)entity).getTextureName();
+		ResourceLocation r = TEXTURES.get(name);
+		if(r == null) TEXTURES.put(name, r = new ResourceLocation(name));
+		return r;
 	}
 }

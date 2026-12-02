@@ -1,5 +1,8 @@
 package net.divinerpg.client.render;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
@@ -18,11 +21,16 @@ import cpw.mods.fml.relauncher.SideOnly;
 public class RenderDivineArrow extends RenderArrow{
 	
 	private String textureName;
+	/** Arrow textures by name, made once (a new one was made for every arrow every frame). */
+	private static final Map<String, ResourceLocation> TEXTURES = new HashMap<String, ResourceLocation>();
 	
 	@Override
 	protected ResourceLocation getEntityTexture(Entity entity)
     {
-        return new ResourceLocation(Reference.PREFIX + "textures/projectiles/" + ((EntityDivineArrow)entity).getTextureName() + ".png");
+        String name = ((EntityDivineArrow)entity).getTextureName();
+        ResourceLocation r = TEXTURES.get(name);
+        if (r == null) TEXTURES.put(name, r = new ResourceLocation(Reference.PREFIX + "textures/projectiles/" + name + ".png"));
+        return r;
     }
 	
 	@Override
