@@ -30,6 +30,8 @@ public class ConfigurationHelper {
     public static int ancientEntityDim, theWatcherDim, kingOfScorchersDim, ayeracoHordeDim, twilightDim;
 
     public static boolean     vetheaInventory;
+    /** A player can hurt L Heiva only while carrying a Band of Heiva Hunting (default, as before). */
+    public static boolean     lheivaNeedsHeivaBelt;
     public static boolean     startupMessage, devMessage;
 
     public static void dimensionInit() {
@@ -90,6 +92,11 @@ public class ConfigurationHelper {
         startupMessage = cfg.get("GUI", "Enable a special Thank-You message for installing Divine RPG upon entering a world", true).getBoolean(true);
         devMessage = cfg.get("GUI", "Enable a special message for devs upon entering a world", true).getBoolean(true);
         updateChecker = cfg.get("Updates", "Check For Updates", true).getBoolean(true);
+
+        // false - any player can hurt L Heiva; everything else in her damage handling stays as before
+        lheivaNeedsHeivaBelt = cfg.get("Vethea Mobs", "Require Band of Heiva Hunting to hurt L Heiva", true,
+                "true (as in DivineRPG 1.4.2.3): a player can hurt L Heiva only while carrying a Band of Heiva Hunting. "
+                + "false: any player can hurt her. Damage without a player stays blocked (except the void) either way.").getBoolean(true);
 
         ancientEntityDim = cfg.get("Bosses", "Dimension ID the Ancient Entity can be summoned in (Default is the Overworld)", 0).getInt();
         theWatcherDim = cfg.get("Bosses", "Dimension ID the Watcher can be summoned in (Default is the Nether)", -1).getInt();
