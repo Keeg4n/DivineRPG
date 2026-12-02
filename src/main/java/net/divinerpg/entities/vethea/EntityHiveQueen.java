@@ -5,6 +5,7 @@ import net.divinerpg.libs.Sounds;
 import net.divinerpg.utils.items.VetheaItems;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.item.EntityXPOrb;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 
@@ -34,10 +35,19 @@ public class EntityHiveQueen extends EntityDivineRPGBoss {
         this.getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(net.divinerpg.entities.base.EntityStats.hiveQueenFollowRange);
     }
 
+    /**
+     * The queen keeps at most this many hover stingers and hive soldiers around her: she added one every 2 s without end while a player
+     * was within 20 blocks (and during her death animation), and a long fight filled the hive with hundreds of mobs.
+     */
+    public static final int MAX_MINIONS = 10;
+    /** How far around the queen her minions are counted (vertically half of it). */
+    public static final double MINION_RANGE = 32.0D;
+
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
-        if (this.spawnTick % 40 == 0 && !this.worldObj.isRemote && this.worldObj.getClosestVulnerablePlayerToEntity(this, 20) != null) {
+        if (this.spawnTick % 40 == 0 && !this.worldObj.isRemote && this.getHealth() > 0 && this.worldObj.getClosestVulnerablePlayerToEntity(this, 20) != null
+                && this.minionsAround() < MAX_MINIONS) {
             if (this.rand.nextBoolean()) {
                 EntityHoverStinger var2 = new EntityHoverStinger(this.worldObj);
                 var2.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rand.nextFloat() * 360.0F, 0.0F);
@@ -54,6 +64,12 @@ public class EntityHiveQueen extends EntityDivineRPGBoss {
         }
 
         this.spawnTick--;
+    }
+
+    /** The queen's living minions around her (checked once per spawn turn, every 2 s). */
+    private int minionsAround() {
+        AxisAlignedBB box = this.boundingBox.expand(MINION_RANGE, MINION_RANGE / 2, MINION_RANGE);
+        return this.worldObj.getEntitiesWithinAABB(EntityHoverStinger.class, box).size() + this.worldObj.getEntitiesWithinAABB(EntityHiveSoldier.class, box).size();
     }
 
     @Override
