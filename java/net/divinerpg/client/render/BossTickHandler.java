@@ -1,5 +1,8 @@
 package net.divinerpg.client.render;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import net.divinerpg.entities.base.DivineBossStatus;
 import net.divinerpg.entities.base.EntityStats;
 import net.divinerpg.libs.Reference;
@@ -28,7 +31,9 @@ public class BossTickHandler {
 
 	@SubscribeEvent
 	public void onRender(RenderTickEvent event){
-		onTickRender();
+		// once a frame, after the world: at START it drew under the world, which paints over everything, and took a second unit off
+		// the bar's time - the bar went out after 50 frames instead of 100 (the vanilla boss bar counts once a frame too)
+		if(event.phase == Phase.END) onTickRender();
 	}
 
 	@SideOnly(Side.CLIENT)
@@ -142,7 +147,12 @@ public class BossTickHandler {
 			gig.drawTexturedModalRect(barDisX, barDisY, 0, 0, health, 10);
 	}
 
+	/** Bar textures by name, made once (a new one was made every frame). */
+	private final Map<String, ResourceLocation> textures = new HashMap<String, ResourceLocation>();
+
 	public ResourceLocation set(String name){
-		return new ResourceLocation(Reference.PREFIX + "textures/gui/bossBar/" + name + ".png");
+		ResourceLocation r = textures.get(name);
+		if(r == null) textures.put(name, r = new ResourceLocation(Reference.PREFIX + "textures/gui/bossBar/" + name + ".png"));
+		return r;
 	}
 }
