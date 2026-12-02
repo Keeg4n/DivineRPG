@@ -1,5 +1,6 @@
 package net.divinerpg.utils.events;
 
+import java.lang.reflect.Field;
 import java.util.List;
 
 import net.divinerpg.libs.DivineRPGAchievements;
@@ -20,29 +21,26 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.world.World;
-import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.PlayerTickEvent;
+import cpw.mods.fml.relauncher.ReflectionHelper;
 
 public class EventArmorTick {
 	
 	private float                flyTemp;
 
-    private Item                 boots          = null;
-    private Item                 body           = null;
-    private Item                 legs           = null;
-    private Item                 helmet         = null;
-
     public static final String[] isImmuneToFire = new String[] { "ae", "field_70178_ae", "isImmuneToFire" };
     public static final String[] isJumping      = new String[] { "bc", "field_70703_bu", "isJumping" };
     public static final String[] walkSpeed      = new String[] { "g", "field_75097_g", "walkSpeed" };
 
-    private World                world;
-    	
+    /** EntityLivingBase.isJumping and PlayerCapabilities.walkSpeed, looked up once: they were looked up by name on every player tick. */
+    private static Field jumpingField, walkSpeedField;
+
 	@SubscribeEvent
     public void onTickEvent(PlayerTickEvent evt) {
-        world = evt.player.worldObj;
+        // the worn armor is per call: it was kept in fields of this one handler, which the client and the integrated server
+        // threads (and all players) overwrote for each other
+        Item boots, body, legs, helmet;
         ItemStack stackBoots = evt.player.inventory.armorItemInSlot(0);
         ItemStack stackLegs = evt.player.inventory.armorItemInSlot(1);
         ItemStack stackBody = evt.player.inventory.armorItemInSlot(2);
@@ -136,7 +134,7 @@ public class EventArmorTick {
         if (boots == VanillaItemsArmor.aquastriveBoots && body == VanillaItemsArmor.aquastriveBody && legs == VanillaItemsArmor.aquastriveLegs && helmet == VanillaItemsArmor.aquastriveHelmet) {
             float speed = 1.1F;
             boolean isJumping = false;
-            isJumping = (Boolean) ObfuscationReflectionHelper.getPrivateValue(EntityLivingBase.class, evt.player, EventArmorFullSet.isJumping);
+            isJumping = isJumping(evt.player);
 
             if (evt.player.isInWater()) {
                 if (!evt.player.isSneaking() && !isJumping) {
@@ -209,7 +207,7 @@ public class EventArmorTick {
         	speedMultiplier = 2.2f;
         }
         
-        ObfuscationReflectionHelper.setPrivateValue(PlayerCapabilities.class, evt.player.capabilities, 0.1f*speedMultiplier, walkSpeed);
+        setWalkSpeed(evt.player.capabilities, 0.1f*speedMultiplier);
         
         if(body == VetheaItems.glisteningBody && legs == VetheaItems.glisteningLegs && boots == VetheaItems.glisteningBoots && helmet == VetheaItems.glisteningHood) {
         	evt.player.fallDistance = -0.5F;
@@ -224,6 +222,24 @@ public class EventArmorTick {
         }
         
         if(evt.player.inventory.hasItem(VetheaItems.minersAmulet)) evt.player.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 1, 2, true));
+    }
+
+    private static boolean isJumping(EntityLivingBase e) {
+        try {
+            if (jumpingField == null) jumpingField = ReflectionHelper.findField(EntityLivingBase.class, EventArmorFullSet.isJumping);
+            return jumpingField.getBoolean(e);
+        } catch (IllegalAccessException x) {
+            throw new ReflectionHelper.UnableToAccessFieldException(EventArmorFullSet.isJumping, x);
+        }
+    }
+
+    private static void setWalkSpeed(PlayerCapabilities c, float speed) {
+        try {
+            if (walkSpeedField == null) walkSpeedField = ReflectionHelper.findField(PlayerCapabilities.class, walkSpeed);
+            walkSpeedField.setFloat(c, speed);
+        } catch (IllegalAccessException x) {
+            throw new ReflectionHelper.UnableToAccessFieldException(walkSpeed, x);
+        }
     }
 
 }
