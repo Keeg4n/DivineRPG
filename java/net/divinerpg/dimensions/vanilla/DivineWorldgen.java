@@ -28,27 +28,28 @@ public class DivineWorldgen implements IWorldGenerator{
 	}
 	private static WorldGenDivineTree tree = new WorldGenDivineTree(true);
 	private static WorldGenHut hut = new WorldGenHut();
+	// veins and trees at +8, inside the chunks population may use (from the chunk corner they spilled into ungenerated chunks and made the server generate them)
 	private void generateOverworld(World world, Random random, int i, int k) {
 		BiomeGenBase biome = world.getWorldChunkManager().getBiomeGenAt(i, k);
 		
 		for (int c = 0; c < 3; c++) {
-		    int x = i + random.nextInt(16);
+		    int x = i + random.nextInt(16) + 8;
 		    int y = random.nextInt(20);
-		    int z = k + random.nextInt(16);
+		    int z = k + random.nextInt(16) + 8;
 		    new WorldGenOres().generate(VanillaBlocks.realmiteOre, world, random, Blocks.stone, x, y, z, 5);
 		}
 		
 		for (int c = 0; c < 2; c++) {
-		    int x = i + random.nextInt(16);
+		    int x = i + random.nextInt(16) + 8;
 		    int y = random.nextInt(16);
-		    int z = k + random.nextInt(16);
+		    int z = k + random.nextInt(16) + 8;
 		    new WorldGenOres().generate(VanillaBlocks.arlemiteOre, world, random, Blocks.stone, x, y, z, 2);
 		}
 		
 		for (int c = 0; c < 2; c++) {
-		    int x = i + random.nextInt(16);
+		    int x = i + random.nextInt(16) + 8;
 		    int y = random.nextInt(16);
-		    int z = k + random.nextInt(16);
+		    int z = k + random.nextInt(16) + 8;
 		    new WorldGenOres().generate(VanillaBlocks.rupeeOre, world, random, Blocks.stone, x, y, z, 2);
 		}
 
@@ -66,8 +67,8 @@ public class DivineWorldgen implements IWorldGenerator{
 		}
 		
 		if(BiomeDictionary.isBiomeOfType(biome, BiomeDictionary.Type.FOREST) && !BiomeDictionary.isBiomeOfType(biome, BiomeDictionary.Type.CONIFEROUS) && !BiomeDictionary.isBiomeOfType(biome, BiomeDictionary.Type.JUNGLE) && !BiomeDictionary.isBiomeOfType(biome, BiomeDictionary.Type.DENSE) && biome != BiomeGenBase.birchForest && biome != BiomeGenBase.birchForestHills && random.nextInt(2) == 0) {
-			int posX = i + random.nextInt(16);
-			int posZ = k + random.nextInt(16);
+			int posX = i + random.nextInt(16) + 8;
+			int posZ = k + random.nextInt(16) + 8;
 			int posY = world.getHeightValue(posX, posZ);
 			if(ConfigurationHelper.generateTrees)tree.generate(world, random, posX, posY, posZ);
 		}
@@ -79,16 +80,16 @@ public class DivineWorldgen implements IWorldGenerator{
 
 	private void generateNether(World world, Random random, int i, int k) {
 	    for (int c = 0; c < 5; c++) {
-	        int x = i + random.nextInt(16);
+	        int x = i + random.nextInt(16) + 8;
 	        int y = random.nextInt(128);
-	        int z = k + random.nextInt(16);
+	        int z = k + random.nextInt(16) + 8;
 	        new WorldGenOres().generate(VanillaBlocks.netheriteOre, world, random, Blocks.netherrack, x, y, z, 4);
 	    }
 	    
 	    for (int c = 0; c < 5; c++) {
-	        int x = i + random.nextInt(16);
+	        int x = i + random.nextInt(16) + 8;
 	        int y = random.nextInt(128);
-	        int z = k + random.nextInt(16);
+	        int z = k + random.nextInt(16) + 8;
 	        new WorldGenOres().generate(VanillaBlocks.bloodgemOre, world, random, Blocks.netherrack, x, y, z, 4);
 	    }
 	}
