@@ -104,7 +104,7 @@ public class EventArmorTick {
         
         //Korma
         if (boots == ArcanaItems.kormaBoots && body == ArcanaItems.kormaBody && legs == ArcanaItems.kormaLegs && helmet == ArcanaItems.kormaHelmet) {
-        	ArcanaHelper.getProperties(evt.player).regen(1);
+        	ArcanaHelper.getProperties(evt.player).tickRegen(1); // the bar goes to the client at the end of the tick (updateAllBars)
         }
 
         //Vemos

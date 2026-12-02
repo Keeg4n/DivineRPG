@@ -13,6 +13,7 @@ public class ClientTicker {
 
     @SubscribeEvent
     public void tickClient(ClientTickEvent evt) {
+        if (evt.phase == Phase.START) ArcanaRenderer.repeatLast(); // the server sends the arcana bar only when it changes
         if (evt.phase == Phase.END) {
             tick++;
             if (GUIOverlay.guiTick > 0) GUIOverlay.guiTick--;
