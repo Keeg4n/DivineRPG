@@ -9,6 +9,7 @@ import net.divinerpg.utils.config.ConfigurationHelper;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.MathHelper;
+import net.minecraft.world.World;
 import net.minecraftforge.event.world.BlockEvent;
 
 public class EventEnsureVetheaSpawn {
@@ -21,11 +22,16 @@ public class EventEnsureVetheaSpawn {
             if (c != null) {
                 int x = c.posX, y = c.posY, z = c.posZ;
                 if (evt.player.worldObj.getChunkProvider().chunkExists(MathHelper.floor_double(((double)c.posX) / 16), MathHelper.floor_double(((double)c.posZ) / 16))) {
-                    evt.player.worldObj.setBlock(x, y, z, Blocks.air);
-                    evt.player.worldObj.setBlock(x, y + 1, z, Blocks.air);
+                    clear(evt.player.worldObj, x, y, z);
+                    clear(evt.player.worldObj, x, y + 1, z);
                 }
             }
         }
+    }
+
+    /** setBlock to air only when something is there: on air it changed nothing, but re-checked the light of the block twice a tick. */
+    private static void clear(World w, int x, int y, int z) {
+        if (w.getBlock(x, y, z) != Blocks.air || w.getBlockMetadata(x, y, z) != 0) w.setBlock(x, y, z, Blocks.air);
     }
 
     @SubscribeEvent
