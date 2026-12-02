@@ -8,6 +8,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import net.divinerpg.items.base.ItemMod;
 import net.divinerpg.libs.Sounds;
 import net.divinerpg.utils.LangRegistry;
+import net.divinerpg.utils.TeleportGuard;
 import net.divinerpg.utils.TooltipLocalizer;
 import net.divinerpg.utils.Util;
 import net.divinerpg.utils.items.VanillaItemsOther;
@@ -48,6 +49,11 @@ public class ItemTeleportationCrystal extends ItemMod {
 	public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
 		if (player instanceof EntityPlayerMP && !player.isRiding()) {
 		    EntityPlayerMP playerMP = (EntityPlayerMP)player;
+		    // the crystal takes the player to their bed or the Overworld spawn: a protected region there may forbid it (as for an ender pearl)
+		    WorldServer overworld = playerMP.mcServer.worldServerForDimension(0);
+		    ChunkCoordinates to = player.getBedLocation(0);
+		    if (to == null) to = overworld.getSpawnPoint();
+		    if (!TeleportGuard.check(player, overworld, to.posX + 0.5D, to.posY, to.posZ + 0.5D)) return stack;
 		    if (player.dimension != 0) {
 		        transferPlayerToDimension(playerMP, 0);
 		    } else {

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 
 import net.divinerpg.items.base.ItemMod;
+import net.divinerpg.utils.TeleportGuard;
 import net.divinerpg.utils.TooltipLocalizer;
 import net.divinerpg.utils.events.ArcanaHelper;
 import net.divinerpg.utils.tabs.DivineRPGTabs;
@@ -58,8 +59,10 @@ public class ItemEnderScepter extends ItemMod {
 				if (var26 == 2) --var25;                
 				if (var26 == 3) ++var25;                
 				if (var26 == 4) --var23;                
-				if (var26 == 5) ++var23;                
+				if (var26 == 5) ++var23;
 
+				// region plugins may forbid teleporting there (as for an ender pearl): no teleport, no arcana spent
+				if(!par2.isRemote && !TeleportGuard.check(par3, par2, var23 + 0.5D, var24, var25 + 0.5D)) return par1;
 				if(ArcanaHelper.getProperties(par3).useBar(75)) {
 					par3.getLook(1);
 					this.teleportTo(par3, par2, (double)var23, (double)var24, (double)var25);
