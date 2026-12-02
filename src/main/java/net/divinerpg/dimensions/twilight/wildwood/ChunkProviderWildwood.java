@@ -24,6 +24,9 @@ import net.minecraft.world.gen.feature.WorldGenLakes;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.terraingen.ChunkProviderEvent;
+import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
+import net.minecraftforge.event.terraingen.TerrainGen;
 import cpw.mods.fml.common.eventhandler.Event.Result;
 
 public class ChunkProviderWildwood implements IChunkProvider{
@@ -105,11 +108,13 @@ public class ChunkProviderWildwood implements IChunkProvider{
 		long var7 = this.rand.nextLong() / 2L * 2L + 1L;
 		long var9 = this.rand.nextLong() / 2L * 2L + 1L;
 		this.rand.setSeed(i * var7 + j * var9 ^ this.worldObj.getSeed());
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(ichunkprovider, this.worldObj, this.rand, i, j, false));
 		double var11 = 0.25D;
 		int var14;
 		int var15;
 		int var16;
 
+		MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(this.worldObj, this.rand, var4, var5));
 		for (int var13 = 0; var13 < 17; ++var13) {
 			var14 = var4 + this.rand.nextInt(16);
 			var15 = this.rand.nextInt(128);
@@ -126,6 +131,8 @@ public class ChunkProviderWildwood implements IChunkProvider{
 		int y;
 		int z;
 
+		// trees as vanilla's TREE decoration (block coordinates of the chunk corner): another mod may refuse them for this chunk
+		if (TerrainGen.decorate(this.worldObj, this.rand, var4, var5, DecorateBiomeEvent.Decorate.EventType.TREE)) {
 		for (int tries = 0; tries < 7; ++tries) {
 			// trees are placed with the +8 shift, like the other decorations: from the chunk corner their crowns reached into neighbor
 			// chunks the player already had loaded, and every such block made the client recompute sky light (stutter in Eden and Wildwood)
@@ -163,13 +170,14 @@ public class ChunkProviderWildwood implements IChunkProvider{
 		z = var5 + this.rand.nextInt(16) + 8;
 		y = this.worldObj.getHeightValue(x, z);
 		if(this.rand.nextInt(2) == 0)tree5.generate(this.worldObj, this.rand, x, y, z);
+		}
 
 		int var22;
 		int var23;
 		int var24;
 		int var25;
 
-		if(rand.nextInt(4) == 0) {
+		if(rand.nextInt(4) == 0 && TerrainGen.populate(ichunkprovider, this.worldObj, this.rand, i, j, false, PopulateChunkEvent.Populate.EventType.LAKE)) {
 			var23 = var4 + this.rand.nextInt(16) + 8;
 			var24 = this.rand.nextInt(120) + 4;
 			var25 = var5 + this.rand.nextInt(16) + 8;
@@ -203,9 +211,11 @@ public class ChunkProviderWildwood implements IChunkProvider{
 			var15 = this.rand.nextInt(128)+1;
 			(new WorldGenModDoublePlant(TwilightBlocks.wildwoodTallgrass)).generate(this.worldObj, this.rand, var14, var15, var16);
 		}
-		
-		SpawnerAnimals.performWorldGenSpawning(this.worldObj, var6, var4 + 8, var5 + 8, 16, 16, this.rand);
-		
+		MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(this.worldObj, this.rand, var4, var5));
+
+		if (TerrainGen.populate(ichunkprovider, this.worldObj, this.rand, i, j, false, PopulateChunkEvent.Populate.EventType.ANIMALS)) SpawnerAnimals.performWorldGenSpawning(this.worldObj, var6, var4 + 8, var5 + 8, 16, 16, this.rand);
+
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(ichunkprovider, this.worldObj, this.rand, i, j, false));
 		BlockSand.fallInstantly = false;
 	}
 
