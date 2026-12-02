@@ -1,7 +1,5 @@
 package net.divinerpg.entities.vethea;
 
-import java.util.List;
-
 import net.divinerpg.libs.Sounds;
 import net.divinerpg.utils.items.VetheaItems;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -40,8 +38,9 @@ public class EntityLorga extends VetheaMob {
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
-        List<EntityLorga> nearby = this.worldObj.getEntitiesWithinAABB(EntityLorga.class, this.boundingBox.expand(10, 10, 10));
-        if (this.spawnTick == 0 && this.canSpawnMinions && !this.worldObj.isRemote && nearby.size() < 12) {
+        // the Lorgas around are counted only when a minion could be spawned (they were counted every tick, on both sides)
+        if (this.spawnTick == 0 && this.canSpawnMinions && !this.worldObj.isRemote
+                && this.worldObj.getEntitiesWithinAABB(EntityLorga.class, this.boundingBox.expand(10, 10, 10)).size() < 12) {
             this.spawnTick = 260;
             EntityLorga var2 = new EntityLorga(this.worldObj, false);
             var2.setLocationAndAngles(this.posX + 1, this.posY, this.posZ + 1, this.rotationYaw, this.rotationPitch);
