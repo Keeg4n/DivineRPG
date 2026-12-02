@@ -239,8 +239,10 @@ public abstract class TileEntityInfiniteFurnace extends TileEntity implements IS
     }
 
     @Override
-    public int[] getSlotsForFace(int slot) {
-        return slot == 0 ? slotsBottom : (slot == 1 ? slotsTop : new int[]{});
+    public int[] getSlotsForFace(int side) {
+        // two slots only: input (0) and result (1). The vanilla furnace logic gave the sides no slots at all,
+        // so hoppers and pipes could not feed these furnaces from the side.
+        return side == 0 ? slotsBottom : slotsTop;
     }
 
     @Override
@@ -250,6 +252,7 @@ public abstract class TileEntityInfiniteFurnace extends TileEntity implements IS
 
     @Override
     public boolean canExtractItem(int par1, ItemStack par2ItemStack, int par3) {
-        return par3 != 0 || par1 != 1 || par2ItemStack.getItem() == Items.bucket;
+        // only the result can be taken out; the vanilla check (slot 1 is fuel there) blocked it from below
+        return par1 == 1;
     }
 }
