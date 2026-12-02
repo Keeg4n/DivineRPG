@@ -1,6 +1,5 @@
 package net.divinerpg.network;
 
-import net.divinerpg.DivineRPG;
 import net.divinerpg.client.ArcanaRenderer;
 import net.divinerpg.utils.events.ArcanaHelper;
 import io.netty.buffer.ByteBuf;
@@ -37,9 +36,7 @@ public class MessageArcanaBar implements IMessage{
 
 		@Override
 		public IMessage onMessage(MessageArcanaBar msg, MessageContext ctx) {
-			ArcanaRenderer.value = msg.value;
-			ArcanaRenderer.regen = msg.shouldRegen;
-			DivineRPG.proxy.updateClientArcana(msg.value);
+			ArcanaRenderer.receive(msg.value, msg.shouldRegen);
 			return null;
 		}
 		

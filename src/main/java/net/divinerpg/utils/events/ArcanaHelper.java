@@ -15,7 +15,10 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 	public static final String NAME = "Arcana";
     private float barValue;
     public int regenDelay;
-	
+	/** The bar last sent to the client (NaN - nothing yet): it is sent again only when it changes, see sync. */
+	private float sentValue = Float.NaN;
+	private boolean sentRegen;
+
 	public ArcanaHelper(EntityPlayer player) {
 		this.player = player;
 	}
@@ -36,26 +39,26 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 		regenDelay = tag.getInteger("ArcanaRegenDelay");
         player.getEntityData().setTag(player.PERSISTED_NBT_TAG, tag);
 	}
-	
+
 	public static void addProperties(EntityPlayer player) {
 		player.registerExtendedProperties(NAME, new ArcanaHelper(player));
 	}
-	
+
 	public static ArcanaHelper getProperties(EntityPlayer player) {
 		return (ArcanaHelper) player.getExtendedProperties(NAME);
 	}
 
 	public void updateAllBars() {
 		if(barValue != 200F){
-			regen(1);
+			tickRegen(1);
 		} else {
-			regen(0);
+			tickRegen(0);
 		}
 		if(barValue >= 200F){
 			barValue = 200F;
 		}
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
-	}                
+		sync();
+	}
 
 	public boolean useBar(float amount) {
 		if(barValue < amount) {
@@ -64,22 +67,27 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 		}
 		barValue -= amount;
 		regenDelay = 50;
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 		return true;
 	}
 
 	public void regen(float amount) {
+		tickRegen(amount);
+		sync();
+	}
+
+	/** regen without sending the bar: within the player's tick, where updateAllBars sends it once at the end. */
+	void tickRegen(float amount) {
 		if(regenDelay == 0) {
 			barValue += amount;
 		} else {
 			regenDelay--;
 		}
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
 	}
-	
+
 	public void forceRegen(float amount) {
 		barValue += amount;
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 	}
 
 	public float getBarValue() {
@@ -88,13 +96,28 @@ public class ArcanaHelper implements IExtendedEntityProperties {
 
 	public void setBarValue(float i) {
 		barValue = i;
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
 	}
-	
+
 	public void removeValue(float i) {
 		regenDelay = 50;
 		barValue -= i;
-		if(player instanceof EntityPlayerMP) DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regenDelay == 0), (EntityPlayerMP)player);
+		sync();
+	}
+
+	/**
+	 * Sends the bar to the player's client if it differs from the one sent last. It went on every change and twice a tick even when nothing
+	 * changed (a packet per player twice a tick, all the time); the client now starts every tick from the last bar it got
+	 * (ArcanaRenderer.repeatLast). A player without a connection (a fake player) gets nothing.
+	 */
+	private void sync() {
+		if(player instanceof EntityPlayerMP && ((EntityPlayerMP)player).playerNetServerHandler != null) {
+			boolean regen = regenDelay == 0;
+			if(barValue == sentValue && regen == sentRegen) return;
+			sentValue = barValue;
+			sentRegen = regen;
+			DivineRPG.network.sendTo(new MessageArcanaBar(barValue, regen), (EntityPlayerMP)player);
+		}
 	}
 
     @Override
