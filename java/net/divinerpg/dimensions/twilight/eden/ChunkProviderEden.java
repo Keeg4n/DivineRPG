@@ -26,6 +26,9 @@ import net.minecraft.world.gen.feature.WorldGenLakes;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.terraingen.ChunkProviderEvent;
+import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
+import net.minecraftforge.event.terraingen.TerrainGen;
 import cpw.mods.fml.common.eventhandler.Event.Result;
 
 public class ChunkProviderEden implements IChunkProvider{
@@ -326,13 +329,14 @@ public class ChunkProviderEden implements IChunkProvider{
 		int var5 = j * 16;
 		BiomeGenBase var6 = this.worldObj.getWorldChunkManager().getBiomeGenAt(var4 + 16, var5 + 16);
 		this.rand.setSeed(this.worldObj.getSeed() * (i + j) * this.rand.nextInt());
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(ichunkprovider, this.worldObj, this.rand, i, j, false));
 		int var13;
 		int var14;
 		int var15;
 		int var16;
 
 		
-		if(this.rand.nextInt(3) == 0) {
+		if(this.rand.nextInt(3) == 0 && TerrainGen.populate(ichunkprovider, this.worldObj, this.rand, i, j, false, PopulateChunkEvent.Populate.EventType.CUSTOM)) {
 			var13 = var4 + this.rand.nextInt(16);
 			var15 = var5 + this.rand.nextInt(16);
 			var14 = this.worldObj.getHeightValue(var13, var15);
@@ -349,13 +353,14 @@ public class ChunkProviderEden implements IChunkProvider{
 			}
 		}
 		
-		if (this.rand.nextInt(4) == 0) {
+		if (this.rand.nextInt(4) == 0 && TerrainGen.populate(ichunkprovider, this.worldObj, this.rand, i, j, false, PopulateChunkEvent.Populate.EventType.LAKE)) {
 			var13 = var4 + this.rand.nextInt(16) + 8;
 			var14 = this.rand.nextInt(128);
 			var15 = var5 + this.rand.nextInt(16) + 8;
 			(new WorldGenLakes(Blocks.water)).generate(this.worldObj, this.rand, var13, var14-3, var15);
 		}
 
+		MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(this.worldObj, this.rand, var4, var5));
 
 		for (int c = 0; c < 19; ++c) {
 			var14 = var4 + this.rand.nextInt(16);
@@ -391,6 +396,8 @@ public class ChunkProviderEden implements IChunkProvider{
 		int var21;
 		int var20;
 
+		// trees as vanilla's TREE decoration (block coordinates of the chunk corner): another mod may refuse them for this chunk
+		if (TerrainGen.decorate(this.worldObj, this.rand, var4, var5, DecorateBiomeEvent.Decorate.EventType.TREE)) {
 		for (var18 = 0; var18 < 7; ++var18) {
 			// trees are placed with the +8 shift, like the other decorations: from the chunk corner their crowns reached into neighbor
 			// chunks the player already had loaded, and every such block made the client recompute sky light (stutter in Eden and Wildwood)
@@ -399,8 +406,10 @@ public class ChunkProviderEden implements IChunkProvider{
 			var21 = this.worldObj.getHeightValue(var19, var20);
 			var17.generate(this.worldObj, this.rand, var19, var21, var20);
 		}
+		}
+		MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(this.worldObj, this.rand, var4, var5));
 
-		SpawnerAnimals.performWorldGenSpawning(this.worldObj, var6, var4 + 8, var5 + 8, 16, 16, this.rand);
+		if (TerrainGen.populate(ichunkprovider, this.worldObj, this.rand, i, j, false, PopulateChunkEvent.Populate.EventType.ANIMALS)) SpawnerAnimals.performWorldGenSpawning(this.worldObj, var6, var4 + 8, var5 + 8, 16, 16, this.rand);
 
 		for (var21 = var4 + 8; var21 < var4 + 8 + 16; ++var21) {
 			for (var20 = var5 + 8; var20 < var5 + 8 + 16; ++var20) {
@@ -409,6 +418,7 @@ public class ChunkProviderEden implements IChunkProvider{
 			}
 		}
 
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(ichunkprovider, this.worldObj, this.rand, i, j, false));
 		BlockSand.fallInstantly = false;
 	}
 

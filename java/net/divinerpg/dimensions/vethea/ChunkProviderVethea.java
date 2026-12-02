@@ -157,6 +157,7 @@ public class ChunkProviderVethea implements IChunkProvider {
 		long var9 = this.rand.nextLong() / 2L * 2L + 1L;
 		this.rand.setSeed((long)par2 * var7 + (long)par3 * var9 ^ this.worldObj.getSeed());
 		boolean var11 = false;
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(par1IChunkProvider, worldObj, rand, par2, par3, var11)); // Post was posted alone
 		int var12;
 		int var13;
 		int var14;

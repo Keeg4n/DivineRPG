@@ -23,6 +23,9 @@ import net.minecraft.world.gen.feature.WorldGenLakes;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.terraingen.ChunkProviderEvent;
+import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
+import net.minecraftforge.event.terraingen.TerrainGen;
 import cpw.mods.fml.common.eventhandler.Event.Result;
 
 public class ChunkProviderApalachia implements IChunkProvider{
@@ -328,12 +331,13 @@ public class ChunkProviderApalachia implements IChunkProvider{
 		long var7 = this.rand.nextLong() / 2L * 2L + 1L;
 		long var9 = this.rand.nextLong() / 2L * 2L + 1L;
 		this.rand.setSeed(i * var7 + j * var9 ^ this.worldObj.getSeed());
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(ichunkprovider, this.worldObj, this.rand, i, j, false));
 		double var11 = 0.25D;
 		int var13;
 		int var14;
 		int var15;
 
-		if (this.rand.nextInt(4) == 0) {
+		if (this.rand.nextInt(4) == 0 && TerrainGen.populate(ichunkprovider, this.worldObj, this.rand, i, j, false, PopulateChunkEvent.Populate.EventType.LAKE)) {
 			var13 = var4 + this.rand.nextInt(16) + 8;
 			var14 = this.rand.nextInt(128);
 			var15 = var5 + this.rand.nextInt(16) + 8;
@@ -342,6 +346,7 @@ public class ChunkProviderApalachia implements IChunkProvider{
 
 		int var16;
 
+		MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(this.worldObj, this.rand, var4, var5));
 		for (var13 = 0; var13 < 15; ++var13) {
 			var14 = var4 + this.rand.nextInt(16);
 			var15 = this.rand.nextInt(128);
@@ -355,6 +360,8 @@ public class ChunkProviderApalachia implements IChunkProvider{
 		int var21;
 		int var20;
 
+		// trees as vanilla's TREE decoration (block coordinates of the chunk corner): another mod may refuse them for this chunk
+		if (TerrainGen.decorate(this.worldObj, this.rand, var4, var5, DecorateBiomeEvent.Decorate.EventType.TREE)) {
 		for (var18 = 0; var18 < 7; ++var18) {
 			// trees are placed with the +8 shift, like the other decorations: from the chunk corner their crowns reached into neighbor
 			// chunks the player already had loaded, and every such block made the client recompute sky light (stutter in Eden and Wildwood)
@@ -365,7 +372,8 @@ public class ChunkProviderApalachia implements IChunkProvider{
 				var17.generate(this.worldObj, this.rand, var19, var21, var20);
 			}
 		}
-		
+		}
+
 		for (int c = 0; c < 30; ++c) {
 			var14 = var4 + this.rand.nextInt(16)+8;
 			var16 = var5 + this.rand.nextInt(16)+8;
@@ -386,7 +394,9 @@ public class ChunkProviderApalachia implements IChunkProvider{
 			var15 = this.rand.nextInt(128)+1;
 			(new WorldGenFlowers(TwilightBlocks.duskBloom)).generate(this.worldObj, this.rand, var14, var15, var16);
 		}
+		MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(this.worldObj, this.rand, var4, var5));
 
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(ichunkprovider, this.worldObj, this.rand, i, j, false));
 		BlockSand.fallInstantly = false;
 	}
 

@@ -44,6 +44,8 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.feature.WorldGenerator;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 
 public class ChunkProviderArcana implements IChunkProvider {
 
@@ -163,6 +165,7 @@ public class ChunkProviderArcana implements IChunkProvider {
 		long var8 = this.random.nextLong() / 2L * 2L + 1L;
 		long var10 = this.random.nextLong() / 2L * 2L + 1L;
 		this.random.setSeed(chunkX * var8 + chunkZ * var10 ^ this.worldObj.getSeed());
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(chunkProvider, this.worldObj, this.random, chunkX, chunkZ, flag));
 		int roomToGenerate;
 
 		Random rand = random;
@@ -189,6 +192,7 @@ public class ChunkProviderArcana implements IChunkProvider {
     			}
 		    }
 		}
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(chunkProvider, this.worldObj, this.random, chunkX, chunkZ, flag));
 	}
 
     @Override

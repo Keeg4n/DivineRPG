@@ -32,6 +32,9 @@ import net.minecraft.world.gen.NoiseGeneratorOctaves;
 import net.minecraft.world.gen.NoiseGeneratorPerlin;
 import net.minecraft.world.gen.feature.WorldGenLakes;
 import net.minecraft.world.gen.feature.WorldGenerator;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.terraingen.TerrainGen;
 
 public class ChunkProviderIceika implements IChunkProvider {
@@ -425,12 +428,15 @@ public class ChunkProviderIceika implements IChunkProvider {
 		long j1 = this.rand.nextLong() / 2L * 2L + 1L;
 		this.rand.setSeed(this.worldObj.getSeed());
 		this.rand.setSeed((long)par2 * p1 + (long)par3 * j1 ^ this.worldObj.getSeed());
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(par1IChunkProvider, this.worldObj, this.rand, par2, par3, false));
 		int j, var12, var13, var14, x, i, y, z;
 
 		// each structure is placed by its own extent inside the chunks population may use (see origin), and the ground is searched by y
 		// (the old loops counted the outer loop's i, so lights and houses got one try and Santa houses almost none)
+		// other mods may refuse a feature for this chunk through Forge's population events: dungeons as DUNGEON, lamp posts, houses and
+		// Santa houses as CUSTOM, ice lakes as LAKE (the chunk's coordinates), giant trees as the TREE decoration (its corner's coordinates)
 		WorldGenerator g;
-		if(rand.nextInt(5) == 0) {
+		if(rand.nextInt(5) == 0 && TerrainGen.populate(par1IChunkProvider, this.worldObj, this.rand, par2, par3, false, PopulateChunkEvent.Populate.EventType.DUNGEON)) {
 			g = dungeons.get(rand.nextInt(dungeons.size()));
 			x = origin(var4, g, false);
 			z = origin(var5, g, true);
@@ -443,7 +449,7 @@ public class ChunkProviderIceika implements IChunkProvider {
 			x = origin(var4, g, false);
 			z = origin(var5, g, true);
 			y = ground(x, z);
-			if(y >= 0 && rand.nextInt(4) == 3) g.generate(this.worldObj, this.rand, x, y, z);
+			if(y >= 0 && rand.nextInt(4) == 3 && TerrainGen.populate(par1IChunkProvider, this.worldObj, this.rand, par2, par3, false, PopulateChunkEvent.Populate.EventType.CUSTOM)) g.generate(this.worldObj, this.rand, x, y, z);
 		}
 
 		for(i = 0; i < 2; i++) {
@@ -451,7 +457,7 @@ public class ChunkProviderIceika implements IChunkProvider {
 			x = origin(var4, g, false);
 			z = origin(var5, g, true);
 			y = ground(x, z);
-			if(y >= 0 && rand.nextInt(4) == 3) g.generate(this.worldObj, this.rand, x, y, z);
+			if(y >= 0 && rand.nextInt(4) == 3 && TerrainGen.populate(par1IChunkProvider, this.worldObj, this.rand, par2, par3, false, PopulateChunkEvent.Populate.EventType.CUSTOM)) g.generate(this.worldObj, this.rand, x, y, z);
 		}
 
 		if(rand.nextInt(8) == 0) {
@@ -459,22 +465,27 @@ public class ChunkProviderIceika implements IChunkProvider {
 			x = origin(var4, g, false);
 			z = origin(var5, g, true);
 			y = ground(x, z);
-			if(y >= 0) g.generate(this.worldObj, this.rand, x, y, z);
+			if(y >= 0 && TerrainGen.populate(par1IChunkProvider, this.worldObj, this.rand, par2, par3, false, PopulateChunkEvent.Populate.EventType.CUSTOM)) g.generate(this.worldObj, this.rand, x, y, z);
 		}
 
-		if(rand.nextInt(4) == 0) {
+		if(rand.nextInt(4) == 0 && TerrainGen.populate(par1IChunkProvider, this.worldObj, this.rand, par2, par3, false, PopulateChunkEvent.Populate.EventType.LAKE)) {
 			var12 = var4 + this.rand.nextInt(16) + 8;
 			var13 = this.rand.nextInt(128);
 			var14 = var5 + this.rand.nextInt(16) + 8;
 			(new WorldGenLakes(Blocks.ice)).generate(this.worldObj, this.rand, var12, var13, var14);
 		}
-		
+
+		MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(this.worldObj, this.rand, var4, var5));
+		if(TerrainGen.decorate(this.worldObj, this.rand, var4, var5, DecorateBiomeEvent.Decorate.EventType.TREE)) {
 		for(i = 0; i < 5; i++) {
 			x = var4 + this.rand.nextInt(16);
 			z = var5 + this.rand.nextInt(16);
 			y = this.worldObj.getHeightValue(x, z);
 			(new WorldGenGiantTree(false)).generate(this.worldObj, this.rand, x, y, z);
 		}
+		}
+		MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(this.worldObj, this.rand, var4, var5));
+		MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(par1IChunkProvider, this.worldObj, this.rand, par2, par3, false));
 	}
 
 	@Override
