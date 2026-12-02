@@ -1,5 +1,6 @@
 package net.divinerpg.utils;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
@@ -8,6 +9,7 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
+import cpw.mods.fml.relauncher.ReflectionHelper;
 import net.divinerpg.DivineRPG;
 import net.divinerpg.blocks.base.BlockModSlab;
 import net.divinerpg.items.base.ItemModSlab;
@@ -243,10 +245,16 @@ public class Util {
     	return coords;
     }
     
+    /** EntityPlayer.spawnChunkMap (a Forge field, the same name everywhere), looked up once: it was looked up twice a tick for each player in Vethea. */
+    private static Field spawnChunkMap;
+    
     public static HashMap<Integer, ChunkCoordinates> getPlayerSpawnChunkMap(EntityPlayer player) {
-        String[] spawnChunkMapNames = new String[] { "spawnChunkMap", "spawnChunkMap", "spawnChunkMap" };
-        HashMap<Integer, ChunkCoordinates> map = (HashMap<Integer, ChunkCoordinates>)ObfuscationReflectionHelper.getPrivateValue(EntityPlayer.class, player, spawnChunkMapNames);
-        return map;
+        if (spawnChunkMap == null) spawnChunkMap = ReflectionHelper.findField(EntityPlayer.class, "spawnChunkMap");
+        try {
+            return (HashMap<Integer, ChunkCoordinates>)spawnChunkMap.get(player);
+        } catch (IllegalAccessException e) {
+            throw new ReflectionHelper.UnableToAccessFieldException(new String[] { "spawnChunkMap" }, e);
+        }
     }
     
     /**
