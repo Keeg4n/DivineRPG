@@ -10,6 +10,10 @@ public class ArcanaTickHandler {
 	
 	@SubscribeEvent
 	public void onTick(PlayerTickEvent event){
+		// another player on this client: the server never sends its bar, and the only reader of this copy, EventArmorTick, skips them too
+		// (isClientWorld, func_70613_aW, is in fact !worldObj.isRemote and newer mappings call it isServerWorld: it is false only for
+		// other players on a client, the local player overrides it to true)
+		if(!event.player.isClientWorld()) return;
 		if(event.phase == Phase.START){
 			onTickStart(event.player);
 		} else {
