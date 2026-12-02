@@ -381,6 +381,41 @@ public class ChunkProviderIceika implements IChunkProvider {
 		return true;
 	}
 
+	/** x/z extent of each structure relative to its origin {minX, maxX, minZ, maxZ}, from the generators' code. */
+	private static final java.util.Map<Class<?>, int[]> EXTENT = new java.util.HashMap<Class<?>, int[]>();
+	static {
+		EXTENT.put(WorldGenLibrary.class, new int[] { 0, 18, 0, 10 });
+		EXTENT.put(WorldGenWorkShop.class, new int[] { 0, 13, 0, 13 });
+		EXTENT.put(WorldGenHouse1.class, new int[] { -1, 10, 0, 8 });
+		EXTENT.put(WorldGenHouse2.class, new int[] { 0, 11, 0, 7 });
+		EXTENT.put(WorldGenHouse3.class, new int[] { 0, 9, 0, 9 });
+		EXTENT.put(WorldGenHouse4.class, new int[] { -1, 11, -1, 11 });
+		EXTENT.put(WorldGenHouse5.class, new int[] { -7, 12, 0, 12 });
+		EXTENT.put(WorldGenSantaHouse.class, new int[] { -4, 14, -2, 14 });
+		EXTENT.put(WorldGenRollumDungeon.class, new int[] { -5, 25, -5, 9 });
+		EXTENT.put(WorldGenArcherDungeon.class, new int[] { -5, 25, -5, 9 });
+		EXTENT.put(WorldGenLights.Light1.class, new int[] { -2, 5, -3, 3 });
+		EXTENT.put(WorldGenLights.Light2.class, new int[] { -2, 5, -3, 3 });
+		EXTENT.put(WorldGenLights.Light3.class, new int[] { -2, 5, -3, 3 });
+	}
+
+	/**
+	 * An origin x (or z) for a structure so that all of it stays inside this chunk and the next one, which population may use. From the
+	 * chunk corner structures spilled into ungenerated neighbours and made the server generate them too (in a chain).
+	 */
+	private int origin(int base, WorldGenerator g, boolean z) {
+		int[] e = EXTENT.get(g.getClass());
+		if(e == null) return base + this.rand.nextInt(16);
+		int lo = base - e[z ? 2 : 0], hi = base + 31 - e[z ? 3 : 1];
+		return lo + this.rand.nextInt(Math.max(1, hi - lo + 1));
+	}
+
+	/** The first frozen grass from y 32 up, or -1. */
+	private int ground(int x, int z) {
+		for(int y = 32; y < 128; y++) if(this.worldObj.getBlock(x, y, z) == IceikaBlocks.frozenGrass) return y;
+		return -1;
+	}
+
 	@Override
 	public void populate(IChunkProvider par1IChunkProvider, int par2, int par3) {
 		int var4 = par2 * 16;
@@ -391,62 +426,40 @@ public class ChunkProviderIceika implements IChunkProvider {
 		this.rand.setSeed(this.worldObj.getSeed());
 		this.rand.setSeed((long)par2 * p1 + (long)par3 * j1 ^ this.worldObj.getSeed());
 		int j, var12, var13, var14, x, i, y, z;
-		
-		if(rand.nextInt(5) == 0) { 
-			x = var4 + this.rand.nextInt(16);
-			z = var5 + this.rand.nextInt(16);
+
+		// each structure is placed by its own extent inside the chunks population may use (see origin), and the ground is searched by y
+		// (the old loops counted the outer loop's i, so lights and houses got one try and Santa houses almost none)
+		WorldGenerator g;
+		if(rand.nextInt(5) == 0) {
+			g = dungeons.get(rand.nextInt(dungeons.size()));
+			x = origin(var4, g, false);
+			z = origin(var5, g, true);
 			y = rand.nextInt(50);
-			(dungeons.get(rand.nextInt(dungeons.size()))).generate(this.worldObj, this.rand, x, y, z);
+			g.generate(this.worldObj, this.rand, x, y, z);
 		}
-		
+
 		for(i = 0; i < 2; i++) {
-			x = var4 + this.rand.nextInt(16);
-			z = var5 + this.rand.nextInt(16);
-			boolean foundGround = false;
-			for(y = 32; i < 128; i++) {
-				if(worldObj.getBlock(x, i, z) == IceikaBlocks.frozenGrass) {
-					y = i;
-					foundGround = true;
-					break;
-				}
-			}
-			if(foundGround) {
-				if (rand.nextInt(4) == 3) { 
-					(lights.get(rand.nextInt(lights.size()))).generate(this.worldObj, this.rand, x, y, z);
-				}
-			}
+			g = lights.get(rand.nextInt(lights.size()));
+			x = origin(var4, g, false);
+			z = origin(var5, g, true);
+			y = ground(x, z);
+			if(y >= 0 && rand.nextInt(4) == 3) g.generate(this.worldObj, this.rand, x, y, z);
 		}
-		
-		for(i = 0; i < 2; i++) { 
-			x = var4 + this.rand.nextInt(16);
-			z = var5 + this.rand.nextInt(16);
-			boolean foundGround = false;
-			for(y = 32; i < 128; i++) {
-				if(worldObj.getBlock(x, i, z) == IceikaBlocks.frozenGrass) {
-					y = i;
-					foundGround = true;
-					break;
-				}
-			}
-			if(foundGround) {
-				if (rand.nextInt(4) == 3) { 
-					(village.get(rand.nextInt(village.size()))).generate(this.worldObj, this.rand, x, y, z);
-				}
-			}
+
+		for(i = 0; i < 2; i++) {
+			g = village.get(rand.nextInt(village.size()));
+			x = origin(var4, g, false);
+			z = origin(var5, g, true);
+			y = ground(x, z);
+			if(y >= 0 && rand.nextInt(4) == 3) g.generate(this.worldObj, this.rand, x, y, z);
 		}
-		
-		if(rand.nextInt(8) == 0) { 
-			x = var4 + this.rand.nextInt(16);
-			z = var5 + this.rand.nextInt(16);
-			boolean foundGround = false;
-			for(y = 32; i < 128; i++) {
-				if(worldObj.getBlock(x, i, z) == IceikaBlocks.frozenGrass) {
-					y = i;
-					foundGround = true;
-					break;
-				}
-			}
-			if(foundGround) (rareHouses.get(rand.nextInt(rareHouses.size()))).generate(this.worldObj, this.rand, x, y, z);
+
+		if(rand.nextInt(8) == 0) {
+			g = rareHouses.get(rand.nextInt(rareHouses.size()));
+			x = origin(var4, g, false);
+			z = origin(var5, g, true);
+			y = ground(x, z);
+			if(y >= 0) g.generate(this.worldObj, this.rand, x, y, z);
 		}
 
 		if(rand.nextInt(4) == 0) {
